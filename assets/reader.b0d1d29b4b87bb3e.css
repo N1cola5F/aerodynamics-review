@@ -2582,24 +2582,12 @@ html[data-theme=dark] {--lake-label:#f9fff9}
    font:inherit;background:var(--paper);color:var(--ink);
    min-height:32px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;
  }
- #scope-credit {display:inline-block;color:var(--scope-stroke);font-size:13px;margin-top:7px}
- html.scope-expanded body>#lake-credit:not([hidden]) {
-   position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:18px;
-   visibility:visible!important;pointer-events:auto;z-index:102;
-   background:var(--lake-glass);color:var(--lake-label);font-size:13px;
-   padding:5px 10px;border-radius:5px;text-decoration:none;
- }
- #lake-credit:hover {text-decoration:underline}
  @media(max-width:690px) {
    #lake-open {position:absolute;top:10px;right:14px;font-size:14px;margin:0}
    #scope-dock #scope-seasons button {min-width:0;padding:3px 1px;font-size:12.5px}
-   html.scope-expanded body>#lake-credit:not([hidden]) {
-     bottom:auto;top:max(10px,env(safe-area-inset-top));left:10px;font-size:12px
-   }
-
  }
 }
-@media print {#lake-open,#lake-credit {display:none!important}}
+@media print {#lake-open {display:none!important}}
 
 /* The entire scene lives on one continuous layer. Only study elements get a surface. */
 @media screen {

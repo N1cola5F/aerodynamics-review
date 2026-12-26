@@ -1596,7 +1596,6 @@ window.makeTunnel=(canvas,redraw,store,read)=>{
         <div class="scope-line"><label for="scope-paper-alpha"></label><output id="scope-paper-alpha-value" for="scope-paper-alpha"></output></div>
         <input type="range" id="scope-paper-alpha" min=".62" max="1" step=".01" value=".95">
         <small id="scope-info"></small>
-        <a id="scope-credit" href="https://github.com/dwcminh/ascii-art" target="_blank" rel="noopener noreferrer"></a>
       </section>
       <div class="scope-glass" id="scope-tools">
         <button type="button" id="scope-view"></button>
@@ -1609,11 +1608,6 @@ window.makeTunnel=(canvas,redraw,store,read)=>{
     const postcard = document.createElement('button');
     postcard.type='button';postcard.id='lake-open';
     overviewHead?.append(postcard);
-    const signature = document.createElement('a');
-    signature.id='lake-credit';
-    signature.href=$('credit').href;
-    signature.rel='noopener noreferrer';signature.target='_blank';
-    body.append(signature);
 
     const panel = $('settings-panel');
     const toggle = $('settings-toggle');
@@ -1715,10 +1709,7 @@ window.makeTunnel=(canvas,redraw,store,read)=>{
       });
       postcard.textContent = tr('湖畔四季 ↗','Lakeside ↗');
       postcard.title=tr('展开湖畔四季动画','Open the lakeside animation');
-      signature.hidden=!(lake&&full);
-      signature.textContent=(movie?tr('原作','Original'):tr('画面参考','Inspired by'))+'  @dwcminh.ascii ↗';
-      $('credit').textContent=tr('作者作品集','Artist’s collection')+' · @dwcminh.ascii ↗';
-      $('credit').hidden=$('calendar').hidden=!lake;
+      $('calendar').hidden=!lake;
       $('seasons').setAttribute('aria-label',tr('季节','Season'));
       seasons.forEach((el,i)=>{
         el.textContent=tr(['自动','春','夏','秋','冬'][i],['Auto','Spring','Summer','Fall','Winter'][i]);
