@@ -1618,9 +1618,16 @@ window.makeTunnel=(canvas,redraw,store,read)=>{
     const buttons = [...panel.querySelectorAll('[data-bg]')];
     const styles = [...panel.querySelectorAll('[data-renderer]')];
 
+    const DEFAULTS_VER = 'lake-v4-diamond';
+    if (readPref(PREF_PREFIX + 'defaults') !== DEFAULTS_VER) {
+      savePref(PREF_PREFIX + 'defaults', DEFAULTS_VER);
+      ['mode', 'season', 'lake-tempo', 'lake-renderer', 'lake-stamp', 'lake-stamp-v2', 'speed', 'continuous', 'pause']
+        .forEach(k => { try { localStorage.removeItem(PREF_PREFIX + k); } catch {} });
+    }
+
     let dark = stored('theme', 'light') === 'dark';
     let mode = stored('mode', 'lake');
-    if (!buttons.some(b => b.dataset.bg === mode)) mode = 'wake';
+    if (!buttons.some(b => b.dataset.bg === mode)) mode = 'lake';
     let ascii = stored('renderer', 'ascii') !== 'line';
     const lakeside = new window.Lakeside();
     const seasons = [...panel.querySelectorAll('[data-season]')];
@@ -1712,11 +1719,11 @@ window.makeTunnel=(canvas,redraw,store,read)=>{
       $('calendar').hidden=!lake;
       $('seasons').setAttribute('aria-label',tr('季节','Season'));
       seasons.forEach((el,i)=>{
-        el.textContent=tr(['自动','春','夏','秋','冬'][i],['Auto','Spring','Summer','Fall','Winter'][i]);
+        el.textContent=tr(['四季','春','夏','秋','冬'][i],['Cycle','Spring','Summer','Fall','Winter'][i]);
         el.setAttribute('aria-pressed',String(el.dataset.season===choice));
       });
-      $('tempo-label').textContent=tr('自动模式','Auto mode');
-      [...tempo.options].forEach((el,i)=>el.textContent=tr(['原速 · 21 秒','慢速 · 168 秒','跟随月份'][i],['Original · 21 s','Slow · 168 s','Calendar month'][i]));
+      $('tempo-label').textContent=tr('四季节奏','Cycle tempo');
+      [...tempo.options].forEach((el,i)=>el.textContent=tr(['正常 · 21 秒','慢速 · 168 秒','跟随月份'][i],['Normal · 21 s','Slow · 168 s','Calendar month'][i]));
       root.dataset.theme = dark ? 'dark' : 'light';
       colors = palette(dark);
 
