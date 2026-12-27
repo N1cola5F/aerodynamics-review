@@ -2369,14 +2369,14 @@ const specs=[
  [['φᵢ  °',0,60,1,25],['Aₘₐₓ',1,1.4,.01,1.15],['M₀',.55,.85,.05,.75]],
  [['CL',.2,.8,.025,.5],['λ',6,13,.5,9.5],['WTF',0,1,1,1]]
 ];
-const labLabels=[['γ₀','Cₘ,LE','Cₘ₀','xcp/c'],['ψ  rad','ΔCₗ','Δα₀  °','ΔCₗ,ₐ','Δαₐ  °','ΔCₘ₀'],['m','bᵢ  m','Sᵢ  m²','λᵢ','Cz','Cz,i'],['ȳ*','cₗ,root','cₗ,max','cₗ,ₐ min','cₗ,ₐ max'],['Mₙ','Cp,min,i','Cp,min','Cp,cr','ΔCp'],['CDi  d.c.','CD  d.c.','CD','L/D']];
+const labLabels=[['γ₀','Cₘ,LE','Cₘ₀','xcp/c'],['ψ  rad','ΔCₗ','Δα₀  °','ΔCₗ,ₐ','Δαₐ  °','ΔCₘ₀'],['m','bᵢ  m','Sᵢ  m²','λᵢ','Cz','Cz,i'],['ȳ*','cₗ,root','cₗ,max','cₗ,ₐ min','cₗ,ₐ max'],['Φ  °','Mₙ','Cp,min,i','Cp,min','Cp,cr','ΔCp'],['CDi  d.c.','CD  d.c.','CD','L/D']];
 function model(k,[x,y,z]){
- const {PI:P,sqrt,cos,sin,acos}=Math,r=P/180;
+ const {PI:P,sqrt,cos,sin,tan,acos,atan}=Math,r=P/180;
  if(k===0){const g=y/(1+x),m=-g*(1+x+x*x)/3;return [g,m,m+y/4,-m/y]}
  if(k===1){const t=acos(2*x-1),d=y*r,l=2*d*(P-t+sin(t));return [t,l,-l/2/P/r,2*d*sin(t),-y*(1-t/P),-d*sin(t)*(1-cos(t))/2]}
  if(k===2){const m=sqrt(1-x*x),cz=85000*9.81/(.5*.525*x*x*1.4*287*236*200);return [m,m*sqrt(200*y),m*200,m*y,cz,m*m*cz]}
  if(k===3){const root=2*(1+x)*y/P,max=root/sqrt(x*(2-x));return [1-x,root,max,max-.1,.1]}
- if(k===4){const c=cos(x*r),p=c*c*(1-y*y),crit=2/(1.4*z*z)*(((1+.2*z*z)/1.2)**3.5-1);return [z*c,p,p/(1-z*z),crit,p/(1-z*z)-crit]}
+ if(k===4){const m=sqrt(1-z*z),c=cos(x*r),phi=atan(m*tan(x*r)),p=c*c*(1-y*y),crit=2/(1.4*z*z)*(((1+.2*z*z)/1.2)**3.5-1);return [phi/r,z*cos(phi),p,p/(1-z*z),crit,p/(1-z*z)-crit]}
  const i=1e4*x*x*1.025/(P*y),d=161.2+i+3.5+20+4+8-6*z;return [i,d,d/1e4,1e4*x/d]
 }
 if(typeof module!='undefined')module.exports={model,specs,labLabels};
@@ -2403,7 +2403,7 @@ function check(k,id,s){
 function eqs(b){return b.eq.map(([t,f])=>'<figure class="f key"><figcaption>'+T(t)+'</figcaption><div class="formula">'+renderTeXString(f,true)+'</div></figure>').join('')}
 function details(s,h,cl='',open=false){return '<details class="'+cl+'" '+(open?'open':'')+'><summary>'+s+'</summary>'+h+'</details>'}
 function examRules(){
- return L('范围涵盖二维气动、三维气动与阻力。仅可使用基础型非编程计算器，可携带一张本人署名的双面手写 A4。复印件将被监考老师销毁。','The exam covers 2D, 3D and drag. Only a basic non-programmable calculator and one handwritten, double-sided A4 sheet bearing your name are allowed. Invigilators will destroy photocopies.')
+ return L('老师已确认英文综合大题，涵盖二维、三维和阻力。可用基础型非编程计算器，只可带一张写有本人姓名的双面手写 A4。以下内容供手抄，考场禁止打印件和复印件。','The exam is one comprehensive problem in English covering 2D, 3D and drag. Use a basic non-programmable calculator and one handwritten, double-sided A4 sheet bearing your name. Transcribe this guide by hand. No printouts or photocopies.')
 }
 const special = [
   ['overview','§','学期概览','Overview & Exam Roadmap'],
@@ -2422,7 +2422,7 @@ function studyHome(){
       <p>${lang('11 讲 · 按先修关系复习二维气动、三维气动和阻力。先看概念和例题，再独立完成 40 个小问。','11 units · Review 2D, 3D and drag. Study concepts and worked examples, then solve all 40 questions.')}</p>
       <a href="#normal-track" id="normal-start">${lang('从涡片载荷开始','Start with loading')} →</a>${homeCount('normal')}</div>
     <div><strong>${lang('最短复习路径','Shortest review path')}</strong>
-      <p>${lang('5 讲 · 先做 18 道代表题，用自查题找出薄弱环节，再按需补做其余 22 问。','5 units · Start with 18 core questions. Check your understanding and close the gaps with the other 22.')}</p>
+      <p>${lang('5 讲 · 先做 18 道代表题。其余 22 问中，优先补练 8 问，检查推导、读图和模型限制。','5 units · Start with 18 core questions. Of the other 22, try the eight priority checks on derivations, graphs and assumptions first.')}</p>
       <a href="#fast-track" id="fast-start">${lang('从基础开始','Begin review')} →</a>${homeCount('fast')}</div>
   </div>
   <div class="overview-actions"><a href="#drill" id="fast-resume">${lang('选做加练','Extra practice')} →</a>${link('sheet',lang('署名 · 双面手写 A4 提纲','Handwritten A4 guide'))}
@@ -2449,7 +2449,7 @@ const labs=D.labs.map(([z,e],j)=>[j,'lab-'+j,z,e])
 const navs=[special[0],special[5],['normal-track','◎','正常复习路径','Full TD review'],['fast-track','›','最短复习路径','Shortest review path'],['drill','◷','按题型计时加练','Timed drills'],special[1],special[2],...modules.map((m,i)=>[m.id,'0'+(i+1),m.title_zh,m.title_en]),['labs','∿','交互图解','Interactive diagrams'],sheetNav,special[3],special[4]]
 const aliases={home:'overview',methods:'td-methodology',bank:'classroom-tests',terms:'glossary',sources:'resources',cards:'ch1','fast-practice':'drill'}
 const chapterKey=key=>aliases[key]||key
-const navGroup={2:['考前做题与真题冲刺','Exam practice'],7:['课程知识整合','Course chapters'],11:['术语与原始资料','Terms and sources']}
+const navGroup={2:['考前复习与习题训练','Exam practice'],7:['课程知识整合','Course chapters'],11:['术语与原始资料','Terms and sources']}
 function setupNav(){
  $('nav').innerHTML=navs.map(([id,n,z,e],i)=>(navGroup[i]?menuGroup(...navGroup[i]):'')+navLink([id,n,z,e])+
  (id==='td-methodology'?methodNav.map(([key,cn,en])=>navLink([key,'·',cn,en],true)).join(''):'')).join('')
@@ -2464,6 +2464,328 @@ const ref=r=>btn(r.replace(':',' · p.')+' ↗','page',r,'page-link')
 function refs(rs){return '<span class="source-refs">'+[...new Set(rs)].map(ref).join(' · ')+'</span>'}
 function linkDownload(){return ' · <a href="offline.zip" download>'+lang('下载离线单文件','Download standalone edition')+' (ZIP)</a>'}
 
+
+;
+// Inline teaching diagrams mounted directly inside every concept block (normal track, fast track, and chapter cards).
+function lessonFigure(id){
+ const lb=(z,e)=>S.lang===1?e:z
+ const P=(d,c='lf-main')=>'<path class="'+c+'" d="'+d+'"/>'
+ const L1=(x1,y1,x2,y2,c='lf-axis')=>'<line class="'+c+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>'
+ const R=(x,y,w,h,c='lf-band',rx=0)=>'<rect class="'+c+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"'+(rx?' rx="'+rx+'"':'')+'/>'
+ const C=(x,y,r=3.6,c='lf-dot')=>'<circle class="'+c+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/>'
+ const T1=(x,y,s,c='',a='')=>'<text x="'+x+'" y="'+y+'"'+(c?' class="'+c+'"':'')+(a?' text-anchor="'+a+'"':'')+'>'+esc(s)+'</text>'
+ const CRV=(fn,n=80,c='lf-main')=>P(Array.from({length:n+1},(_,i)=>(i?'L':'M')+fn(i/n).map(v=>v.toFixed(1)).join(' ')).join(''),c)
+ const ARR=(x1,y1,x2,y2,c='lf-hot')=>{
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux
+  const ax=x2-8*ux+4*px,ay=y2-8*uy+4*py,bx=x2-8*ux-4*px,by=y2-8*uy-4*py
+  return P('M'+x1+' '+y1+'L'+x2+' '+y2+'M'+ax.toFixed(1)+' '+ay.toFixed(1)+'L'+x2+' '+y2+'L'+bx.toFixed(1)+' '+by.toFixed(1),c)
+ }
+ const panel=(x,w,title)=>R(x,6,w,226,'lf-panel',8)+T1(x+12,24,title,'lf-title')
+ let svg='',cap=''
+
+ if(id==='load'){
+  const vortices=[86,120,154,188,222,256].map(cx=>C(cx,102,4.5,'lf-vort')+P('M'+(cx-3)+' 99A4.5 4.5 0 0 1 '+(cx+4)+' 102','lf-ochre')).join('')
+  svg=panel(6,332,lb('1. 上快下慢 → 环量 Γ 与弦上涡片 γ(ξ)','1. Faster top, slower bottom → Γ & sheet γ(ξ)'))
+   +panel(346,328,lb('2. 压心 CP vs 气动中心 AC（四分之一弦杠杆）','2. Centre of pressure CP vs AC (¼ chord)'))
+   // Left: airfoil flow + chord vortex sheet + loading area
+   +ARR(18,74,56,74,'lf-sub')+T1(20,66,'V∞','lf-muted')
+   +P('M62 72Q135 44 282 72','lf-good')+T1(170,48,lb('上表面快 Vu · 低压 pu','Fast Vu · low pu'),'lf-good','middle')
+   +P('M62 76Q135 90 282 76','lf-sub')+T1(170,91,lb('下表面慢 Vl · 高压 pl','Slow Vl · high pl'),'lf-muted','middle')
+   +P('M66 74Q128 54 274 74Q148 80 66 74Z','lf-fill')
+   +L1(66,102,274,102,'lf-axis')+vortices+T1(44,106,'LE 0','lf-muted')+T1(282,106,'TE 1','lf-muted')
+   // Piecewise gamma(xi) below chord
+   +L1(66,204,296,204,'lf-axis')+L1(66,132,66,204,'lf-axis')
+   +P('M66 204V152H170L274 204Z','lf-good-fill')+P('M66 152H170L274 204','lf-good')
+   +L1(170,152,170,204,'lf-dash')+C(170,152,3.5,'lf-good-dot')
+   +T1(60,140,'γ(ξ)','lf-main','end')+T1(74,146,'γ₀','lf-good')+T1(170,220,'a','lf-main','middle')+T1(66,220,'0','lf-muted','middle')+T1(274,220,'1','lf-muted','middle')+T1(306,208,'ξ','lf-muted')
+   +T1(150,185,lb('面积 × 2 = Cl','Area × 2 = Cl'),'lf-good','middle')
+   // Right: chord lever AC vs CP
+   +L1(378,136,646,136,'lf-thick')
+   +L1(445,126,445,146,'lf-axis')+C(445,136,4.5,'lf-dot')
+   +C(484,136,4.5,'lf-good-dot')
+   +ARR(484,132,484,54,'lf-good')
+   +T1(496,68,lb('总升力 L′ > 0','Total lift L′ > 0'),'lf-good')
+   +T1(496,84,lb('作用在压心 CP','Acts at CP'),'lf-muted')
+   // Lever arm from AC to CP
+   +L1(445,158,484,158,'lf-dash')+T1(465,174,lb('力臂 xcp/c − ¼','Arm xcp/c − ¼'),'lf-hot','middle')
+   // Counter-clockwise (nose-down!) moment arrow around AC
+   +P('M466 114Q442 94 422 120','lf-hot')+P('M421 112L422 120L430 118','lf-hot')
+   +T1(364,96,lb('逆时针低头矩','CCW nose-down'),'lf-hot')+T1(364,111,'Cm0 < 0','lf-hot')
+   +T1(378,154,'LE 0','lf-muted','middle')+T1(445,121,'AC ¼','lf-main','middle')+T1(484,154,'CP','lf-good','middle')+T1(646,154,'TE 1','lf-muted','middle')
+   +R(362,188,296,34,'lf-note',6)+T1(510,203,lb('AC (¼弦)：迎角变，Cm0 仍固定不变','AC (¼ chord): Cm0 stays constant vs α'),'lf-main','middle')
+   +T1(510,217,lb('CP (压心)：总升力作用点，零升时无定义','CP: resultant lift point, not defined at Cl=0'),'lf-muted','middle')
+  cap=lb('左图：上快下慢产生压差升力，薄翼用弦上涡片 γ(ξ) 等效，曲线下面积乘 2 即升力系数 Cl。右图：正升力戳在四分之一弦 AC 之后，绕 AC 产生逆时针低头力矩（Cm0 < 0）。','Left: faster top flow gives lower pressure; the thin airfoil is replaced by a chordwise vortex sheet γ(ξ) whose doubled area equals Cl. Right: positive lift aft of quarter-chord AC produces a counter-clockwise nose-down moment (Cm0 < 0).')
+ }else if(id==='inverse'){
+  svg=panel(6,332,lb('1. 反设计：给载荷 → 求中弧线 η(ξ) 与适应迎角 αa','1. Inverse design: loading → camber η(ξ) & αa'))
+   +panel(346,328,lb('2. 线性升力线 Cl(α)：一眼分清 α₀、αa 与实际 α','2. Linear lift law: α₀ vs αa vs operating α'))
+   // Left: camber line pinned at 0 and 1, smooth entry at alpha_a
+   +L1(50,152,300,152,'lf-dash')
+   +P('M50 152Q166 96 300 152','lf-main')
+   +C(50,152,4,'lf-dot')+C(300,152,4,'lf-dot')
+   +T1(48,170,'η(0)=0','lf-muted','middle')+T1(300,170,'η(1)=0','lf-muted','middle')
+   +T1(172,116,lb('中弧线 η(ξ)（两端钉死）','Camber line η(ξ) (pinned ends)'),'lf-main','middle')
+   +ARR(16,172,48,154,'lf-good')+T1(22,190,lb('适应迎角 αa 顺滑入前缘','αa: smooth LE entry'),'lf-good')
+   +P('M86 152A36 36 0 0 0 82 134','lf-good')+T1(92,146,'αa','lf-good')
+   +R(22,198,300,26,'lf-note',6)+T1(172,215,lb('离开 αa：总升力仍按直线算，但载荷形状已变','Off αa: total lift stays linear, chord loading changes'),'lf-muted','middle')
+   // Right: Cl vs alpha plot
+   +L1(374,174,650,174,'lf-axis')+L1(470,214,470,40,'lf-axis')
+   +T1(652,178,'α','lf-muted')+T1(478,48,'Cl','lf-main')
+   +P('M392 206L626 54','lf-main')
+   +C(441,174,4,'lf-hot-dot')+T1(441,192,'α₀ < 0','lf-hot','middle')+T1(418,206,lb('零升迎角','Zero lift'),'lf-muted','middle')
+   +C(514,127,4.5,'lf-good-dot')+L1(514,127,514,174,'lf-dash')+L1(470,127,514,127,'lf-dash')
+   +T1(514,191,'αa','lf-good','middle')+T1(462,131,'Cl,a','lf-good','end')
+   +C(578,85,4,'lf-dot')+L1(578,85,578,174,'lf-dash')+T1(584,78,lb('工作点 α','Operating α'),'lf-main')
+   // Right triangle showing slope 2pi
+   +P('M441 174H514V127','lf-ochre')+T1(564,154,lb('斜率 = 2π / rad','Slope = 2π / rad'),'lf-ochre')
+   +T1(560,214,'α₀ = αa − Cl,a/(2π)','lf-main','middle')
+  cap=lb('左图：中弧线必须经过前缘 0 和后缘 1，端点闭合定出适应迎角 αa（此时前缘顺滑无吸力尖峰）。右图：线性升力线斜率恒为 2π/rad，从适应点向左退 Cl,a/(2π) 即得零升迎角 α₀。','Left: closing the camber line at η(0)=η(1)=0 fixes the adaptation incidence αa (smooth LE entry). Right: moving back by Cl,a/(2π) along the 2π/rad lift line locates zero-lift incidence α₀.')
+ }else if(id==='flap'){
+  svg=panel(6,320,lb('1. 后缘向下偏转 δB > 0（等价增大弯度）','1. Downward TE flap δB > 0 (more camber)'))
+   +panel(334,340,lb('2. 两种升力增量：同迎角 ΔCl vs 适应点 ΔCl,a','2. Two lift shifts: fixed-α ΔCl vs adapted ΔCl,a'))
+   // Left: airfoil + hinged flap
+   +L1(24,112,306,112,'lf-dash')
+   +P('M36 112Q90 76 218 102L218 122Q96 130 36 112Z','lf-fill')
+   +P('M218 102L292 142L218 122Z','lf-hot-fill')
+   +C(218,112,4.5,'lf-hot-dot')
+   +T1(36,144,'LE 0','lf-muted','middle')+T1(218,92,lb('铰链 ξh=1−p (角 ψ)','Hinge ξh=1−p (ψ)'),'lf-hot','middle')
+   +P('M258 112A40 40 0 0 1 251 129','lf-hot')+T1(265,127,'δB > 0','lf-hot')
+   +L1(36,166,218,166,'lf-axis')+T1(127,181,'1 − p','lf-muted','middle')
+   +L1(218,166,294,166,'lf-hot')+T1(256,181,'p = cf/c','lf-hot','middle')
+   +R(20,196,292,26,'lf-note',6)+T1(166,213,lb('下偏增升，但后缘升力增大 → 额外低头矩 ΔCm0 < 0','Downward flap adds lift & extra nose-down ΔCm0 < 0'),'lf-muted','middle')
+   // Right: parallel lift curves clean vs flapped
+   +L1(356,178,656,178,'lf-axis')+L1(496,218,496,42,'lf-axis')
+   +T1(658,182,'α','lf-muted')+T1(504,50,'Cl','lf-main')
+   +P('M428 206L628 76','lf-dash-navy')+T1(618,128,lb('干净','Clean'),'lf-muted')
+   +P('M366 196L574 60','lf-main')+T1(552,62,lb('放襟翼','Flapped'),'lf-main')
+   // Fixed alpha vertical jump ΔCl
+   +L1(556,178,556,72,'lf-dash')+ARR(556,123,556,74,'lf-good')
+   +T1(564,104,lb('同迎角 ΔCl','Fixed-α ΔCl'),'lf-good')
+   // Zero-lift shift Δα0
+   +C(471,178,3.5,'lf-muted-dot')+C(394,178,3.5,'lf-dot')
+   +ARR(466,194,398,194,'lf-hot')+T1(432,211,'Δα₀ < 0','lf-hot','middle')
+   // Adaptation shift clean -> flapped
+   +C(526,142,4.5,'lf-ochre-dot')+C(462,133,4.5,'lf-ochre-dot')
+   +ARR(521,141,468,134,'lf-ochre')
+   +T1(418,111,lb('两适应点间 Δαa<0, ΔCl,a>0','Adapted: Δαa<0, ΔCl,a>0'),'lf-ochre','middle')
+  cap=lb('左图：后缘襟翼向下偏折 δB，铰链角 ψ = arccos(2p−1)。右图：放襟翼使升力线整体左移上抬——固定同一迎角看竖直跳升 ΔCl；分别在各自适应点看则是斜向移动（Δαa < 0、ΔCl,a > 0）。','Left: deflecting the TE flap downward by δB bends the rear chord at ψ = arccos(2p−1). Right: the lift line shifts left/up — fixed incidence gives vertical ΔCl, whereas comparing the two adaptation points gives Δαa < 0 and ΔCl,a > 0.')
+ }else if(id==='trim'){
+  svg=panel(6,332,lb('1. 半圆换元 ξ=(1−cosθ)/2 与前缘吸力峰','1. θ-map ξ=(1−cosθ)/2 & LE suction spike'))
+   +panel(346,328,lb('2. 线性模型何时失效？（TD1 4.4 两条原因）','2. When does linear theory fail? (TD1 4.4)'))
+   // Left: semicircle + flat plate vs smooth loading
+   +L1(48,128,296,128,'lf-axis')+P('M48 128A124 72 0 0 1 296 128','lf-dash-navy')
+   +L1(172,128,116,66,'lf-ochre')+L1(116,66,116,128,'lf-dash')+C(116,128,3.5,'lf-dot')
+   +T1(48,144,'θ=0 (LE)','lf-muted','middle')+T1(172,144,'π/2','lf-muted','middle')+T1(296,144,'θ=π (TE)','lf-muted','middle')
+   +T1(162,118,'θ','lf-ochre')+T1(116,58,'ξ=(1−cosθ)/2','lf-main','middle')
+   // Bottom mini-plot of loading spike vs smooth
+   +L1(48,214,296,214,'lf-axis')+L1(48,158,48,214,'lf-axis')
+   +P('M52 162Q66 196 296 214','lf-hot')+T1(122,174,lb('A₀≠0：前缘吸力尖峰','A₀≠0: LE spike'),'lf-hot')
+   +P('M48 214Q158 172 296 214','lf-good')+T1(184,209,lb('A₀=0：适应点无尖峰','A₀=0: smooth'),'lf-good','middle')
+   // Right: linear vs real stalled lift curve
+   +L1(374,196,650,196,'lf-axis')+L1(406,214,406,42,'lf-axis')
+   +T1(652,200,'α','lf-muted')+T1(414,50,'Cl','lf-main')
+   +P('M392 206L626 48','lf-dash-navy')+T1(564,60,lb('线性预测 2π(α−α₀)','Linear 2π(α−α₀)'),'lf-muted')
+   +P('M392 206L514 124Q564 90 584 94Q606 98 636 146','lf-hot')
+   +R(540,42,116,154,'lf-hot-band',4)
+   +T1(598,116,lb('失速掉升力','Stall drop'),'lf-hot','middle')
+   +T1(598,162,lb('① 边界层分离','① Separation'),'lf-hot','middle')
+   +T1(598,178,lb('② 大角非线性','② Large angles'),'lf-hot','middle')
+   +T1(456,184,lb('小角度：两线重合','Small α: accurate'),'lf-good','middle')
+  cap=lb('左图：用半圆角 θ 把弦长 [0,1] 展开成傅里叶级数；当 A₀ = 0 时前缘奇异项消失（适应点）。右图：小迎角/小偏角时线性理论准确；大角度时气流分离失速且几何小角度近似失效。','Left: the semicircle θ-map turns chordwise loading into a Fourier series; setting A₀ = 0 removes the leading-edge spike (adaptation). Right: linear theory matches at small angles but fails under separation/stall and large-angle geometry.')
+ }else if(id==='wing'){
+  svg=panel(6,668,lb('俯视半机翼（梯形平面）：看懂展长 b、梢根比 e 与平均气动弦 MAC c̄','Top-down half-wing planform: span b, taper e = ct/c0, and MAC c̄'))
+   // Root axis & half-wing trapezoid
+   +L1(82,42,82,216,'lf-axis')+T1(72,54,lb('翼根','Root'),'lf-main','end')+T1(72,212,'y = 0','lf-muted','end')
+   +P('M82 54L412 86V154L82 198Z','lf-fill')
+   +P('M82 54L412 86V154L82 198Z','lf-main')
+   // Root & tip chords
+   +T1(96,130,'c₀','lf-main')
+   +T1(418,124,'ct = e·c₀','lf-main')
+   // MAC highlighted chord at r_mac = 0.429 -> x = 82 + 0.429*330 = 223.6
+   +L1(224,68,224,179,'lf-hot-thick')
+   +T1(232,126,lb('MAC c̄（面积加权）','MAC c̄ (area-weighted)'),'lf-hot')
+   +T1(224,212,lb('r_MAC = (1+2e)/[3(1+e)]','r_MAC = (1+2e)/[3(1+e)]'),'lf-hot','middle')
+   // Span dimension arrow
+   +ARR(82,42,412,42,'lf-sub')+T1(247,36,lb('半展长 b/2（全展 b = √(λS)，站位 r = 2y/b ∈ [0,1]）','Semi-span b/2 (full span b = √(λS), station r = 2y/b)'),'lf-muted','middle')
+   +T1(412,212,lb('翼梢 r = 1','Tip r = 1'),'lf-muted','middle')
+   // Right explanation card
+   +R(478,48,186,168,'lf-note',8)
+   +T1(488,72,lb('为什么 c̄ ≥ S/b ？','Why is c̄ ≥ S/b ?'),'lf-main')
+   +T1(488,94,lb('宽翼根面积更大、','Wider inboard chords'),'lf-muted')
+   +T1(488,111,lb('权重更高，所以：','carry more area weight:'),'lf-muted')
+   +T1(488,134,'c̄ = 2c₀(1+e+e²)/[3(1+e)]','lf-hot')
+   +T1(488,158,lb('• e = 1 矩形：c̄ = S/b','• e = 1 rect.: c̄ = S/b'),'lf-good')
+   +T1(488,176,lb('• e = 0 三角：c̄ 最大','• e = 0 delta: max c̄'),'lf-ochre')
+   +T1(488,198,lb('• 阻力算机翼 Re 用 c̄','• Drag uses c̄ for wing Re'),'lf-main')
+  cap=lb('梯形翼越靠近翼根弦越宽、占面积越大，所以按面积加权求出的平均气动弦 c̄ 总大于等于几何平均弦 S/b，且位置偏内翼（e = 0.4 时在 42.9% 半展处）。','Inboard sections carry wider chords and more area, so the area-weighted MAC c̄ always exceeds or equals S/b and lies inboard of mid-semi-span (at 42.9% for e = 0.4).')
+ }else if(id==='map'){
+  svg=panel(6,668,lb('Göthert 保弦长变换：把高速可压缩机翼（M₀）“缩展变瘦”成等效不可压机翼（M = 0）','Göthert chord-preserving map: shrink a compressible wing (M₀) into an equivalent incompressible wing (M = 0)'))
+   // Left: Real compressible wing
+   +R(20,38,204,182,'lf-sub-box',6)
+   +T1(122,56,lb('真实可压缩机翼 (M₀ = 0.75)','Real compressible wing (M₀ = 0.75)'),'lf-main','middle')
+   +P('M36 96L122 82L208 96L208 112L122 124L36 112Z','lf-fill')+P('M36 96L122 82L208 96L208 112L122 124L36 112Z','lf-main')
+   +T1(122,142,'b = 42.4 m · S = 200 m²','lf-main','middle')
+   +T1(122,160,'λ = 9 · L = W = mg','lf-muted','middle')
+   +T1(122,180,lb('实翼升力 Cz = 0.298','Real Cz = 0.298'),'lf-good','middle')
+   +T1(122,202,lb('→ 算诱导阻力必须用实翼!','→ Use REAL wing for drag!'),'lf-hot','middle')
+   // Center arrow
+   +ARR(234,110,432,110,'lf-hot')
+   +T1(333,76,lb('压缩因子 m = √(1−M₀²) = 0.661','m = √(1−M₀²) = 0.661'),'lf-hot','middle')
+   +T1(333,96,lb('弦长 c 不变；展向/面积/迎角 × m','Chord fixed; b, S, λ, α, t × m'),'lf-main','middle')
+   +T1(333,132,lb('压力与升力系数 × m²','Cp, Cz, Cm × m²'),'lf-hot','middle')
+   +R(242,150,182,66,'lf-note',6)
+   +T1(333,168,lb('易混：PG vs Göthert','PG vs Göthert'),'lf-ochre','middle')
+   +T1(333,186,lb('PG 不换几何只除 m → 斜率偏高','PG keeps geometry (/m) → too steep'),'lf-muted','middle')
+   +T1(333,204,lb('定 CL 算 α：PG 低估(危险)','Fixed CL: PG unconservative'),'lf-hot','middle')
+   // Right: Equivalent incompressible wing (narrower span, same chord!)
+   +R(444,38,216,182,'lf-sub-box',6)
+   +T1(552,56,lb('等效不可压机翼 (M = 0)','Equivalent incomp. wing (M = 0)'),'lf-good','middle')
+   +P('M494 96L552 82L610 96L610 112L552 124L494 112Z','lf-good-fill')+P('M494 96L552 82L610 96L610 112L552 124L494 112Z','lf-good')
+   +T1(552,142,'bi = 28.1 m · Si = 132.3 m²','lf-good','middle')
+   +T1(552,160,lb('λi = 5.95 · ci = c (不变)','λi = 5.95 · ci = c (fixed)'),'lf-muted','middle')
+   +T1(552,180,lb('等效升力 Cz,i = m²Cz = 0.130','Equiv. Cz,i = m²Cz = 0.130'),'lf-good','middle')
+   +T1(552,202,lb('→ 用它求展向 cl,i 与选翼型','→ Use for span cl,i & airfoil'),'lf-main','middle')
+  cap=lb('可压缩亚声速方程难直接解，Göthert 变换保持弦长不变、把展长和厚度乘 m 缩成一只“瘦翼”，先在 M = 0 世界求展向分布与翼型，最后除以 m 或 m² 变回真实机翼。','Subsonic compressible flow is mapped to incompressible flow by keeping chord fixed and scaling span/thickness by m = √(1−M₀²). Solve spanwise loading on the narrower equivalent wing, then scale back by 1/m or 1/m².')
+ }else if(id==='span'){
+  svg=panel(6,312,lb('1. 尾涡下洗 w → 有效迎角变小 + 诱导阻力','1. Trailing-vortex downwash w → α_eff & Di'))
+   +panel(326,348,lb('2. 为什么峰值不在翼根而在外翼 r* = 1−e = 0.6？','2. Why does cl,i peak outboard at r* = 1−e = 0.6?'))
+   // Left: downwash velocity triangle
+   +P('M94 128Q152 104 240 144Q158 134 94 128Z','lf-fill')+P('M94 128Q152 104 240 144','lf-main')
+   +ARR(22,128,88,128,'lf-sub')+T1(42,118,'V₀','lf-muted')
+   +ARR(88,128,88,158,'lf-hot')+T1(96,154,lb('下洗 w','Downwash w'),'lf-hot')
+   +ARR(22,128,86,158,'lf-good')+T1(26,174,lb('实际来流 Veff (偏下 α_ind)','Veff tilted down by α_ind'),'lf-good')
+   // Lift tilted back -> induced drag
+   +ARR(158,122,158,48,'lf-sub')+T1(140,60,'L','lf-muted')
+   +ARR(158,122,188,54,'lf-good')+T1(202,64,'L_eff','lf-good')
+   +ARR(158,54,186,54,'lf-hot')+T1(238,58,lb('向后分力 = Di','Aft tilt = Di'),'lf-hot')
+   +R(20,192,284,28,'lf-note',6)+T1(162,210,lb('椭圆环量 → 下洗均匀 → 诱导阻力最小','Elliptic Γ → uniform downwash → min Di'),'lf-main','middle')
+   // Right: Gamma, chord, and cl,i = Gamma/c overlay
+   +L1(362,196,646,196,'lf-axis')+L1(362,48,362,196,'lf-axis')
+   +T1(362,214,lb('翼根 0','Root 0'),'lf-muted','middle')+T1(642,214,lb('翼尖 1','Tip 1'),'lf-muted','middle')+T1(656,200,'r','lf-muted')
+   // Elliptic Gamma(r) = sqrt(1-r^2), y from 196 up 110
+   +CRV(s=>[362+280*s,196-112*Math.sqrt(1-s*s)],90,'lf-ochre-dash')
+   +T1(382,118,lb('环量 Γ (翼根平缓)','Γ (flat at root)'),'lf-ochre')
+   // Chord c(r) = 1 - 0.6r
+   +L1(362,84,642,151,'lf-dash-navy')
+   +T1(504,158,lb('弦长 c (线性变窄)','Chord c shrinks'),'lf-muted','middle')
+   // Local cl,i proportional to sqrt(1-r^2)/(1-0.6r), max at r=0.6 is 1.25 -> scale 112 -> 140
+   +CRV(s=>[362+280*s,196-108*Math.sqrt(1-s*s)/(1-0.6*s)],110,'lf-hot')
+   +L1(530,61,530,196,'lf-dash')+C(530,61,4.5,'lf-hot-dot')
+   +T1(530,52,lb('临界峰值 r* = 0.6','Peak r* = 0.6'),'lf-hot','middle')
+   +T1(530,214,'1 − e','lf-hot','middle')
+   +T1(392,66,'cl,i ∝ Γ/c','lf-hot')
+  cap=lb('左图：有限翼展翼尖涡向下按压气流（下洗），使升力向后歪斜产生诱导阻力。右图：离开翼根时环量 Γ 还没怎么掉、弦长 c 已经变窄，所以商 cl,i ∝ Γ/c 先往上冲，在 1−e = 0.6 处达峰，到有限尖弦处归零。','Left: tip vortices induce downwash w, tilting lift backward to create induced drag. Right: outboard of the root, chord shrinks faster than elliptic Γ, so their ratio cl,i ∝ Γ/c peaks at r* = 1−e = 0.6 before dropping to 0 at the tip.')
+ }else if(id==='bucket'){
+  svg=panel(6,304,lb('1. NACA 65₁-108 逐位解码（背住这 5 位！）','1. Decode NACA 65₁-108 digit by digit'))
+   +panel(318,356,lb('2. 低阻桶选型：把全展 [0, 0.145] 塞进桶里','2. Bucket fit: enclose full span [0, 0.145]'))
+   // Left: big code NACA 6 5 _1 - 1 08 (staggered callouts with zero line-text crossing)
+   +R(20,46,276,46,'lf-sub-box',8)
+   +T1(48,78,'6','lf-main','middle')+T1(106,78,'5','lf-ochre','middle')+T1(146,84,'1','lf-good','middle')+T1(176,76,'−','lf-muted','middle')+T1(208,78,'1','lf-hot','middle')+T1(260,78,'08','lf-main','middle')
+   +L1(48,92,48,110,'lf-axis')+T1(20,124,lb('6: 层流6系','6: 6-series'),'lf-main')
+   +L1(260,92,260,110,'lf-axis')+T1(296,124,lb('08: 厚度 8%','08: t/c = 8%'),'lf-main','end')
+   +L1(106,92,106,138,'lf-ochre')+T1(20,152,lb('5: 零升最小压 0.5c','5: min p at 0.5c'),'lf-ochre')
+   +L1(146,92,146,168,'lf-good')+T1(20,182,lb('₁: 低阻桶半宽 h = ±0.1','₁: half-width h = ±0.1'),'lf-good')
+   +L1(208,92,208,198,'lf-hot')+T1(296,214,lb('1: 设计中心 cl,a = 0.1','1: design cl,a = 0.1'),'lf-hot','end')
+   // Right: cd vs cl bucket curve
+   +L1(350,192,650,192,'lf-axis')+L1(350,48,350,192,'lf-axis')
+   +T1(344,58,'cd','lf-main','end')+T1(656,196,'cl','lf-muted')
+   // Shaded bucket [0, 0.20] mapped x = 380 + 800*cl => 0->380, 0.1->460, 0.145->496, 0.2->540
+   +R(380,68,160,124,'lf-good-fill',0)
+   +P('M354 70Q370 76 380 144Q384 156 402 156H518Q536 156 540 144Q550 76 574 68','lf-main')
+   +L1(380,68,380,192,'lf-dash')+L1(540,68,540,192,'lf-dash')+L1(460,156,460,192,'lf-good')
+   +T1(380,208,'0','lf-muted','middle')+T1(460,208,'cl,a = 0.10','lf-good','middle')+T1(540,208,'0.20','lf-muted','middle')
+   // Full-span bar [0, 0.145] inside the bucket
+   +L1(380,118,496,118,'lf-hot-thick')+C(380,118,4,'lf-hot-dot')+C(496,118,4,'lf-hot-dot')
+   +T1(438,108,lb('全展区间 [0, 0.1451]','Full span [0, 0.1451]'),'lf-hot','middle')
+   +T1(496,138,lb('0.145≠0.10 → 小量 uα≠0','0.145≠0.10 → small uα'),'lf-hot','middle')
+   +T1(604,96,lb('008 漏峰值','008 misses peak'),'lf-muted','middle')
+   +T1(604,114,lb('208 漏翼尖','208 misses tip'),'lf-muted','middle')
+   +T1(460,60,lb('65₁-108 低阻桶 [0, 0.20]','65₁-108 bucket [0, 0.20]'),'lf-good','middle')
+  cap=lb('左图：65₁-108 中下标 1 给的是低阻桶半宽 ±0.1，横杠后首位 1 才是中心 cl,a = 0.1。右图：整只机翼（含翼尖 0 到峰值 0.1451）都落入 [0, 0.20] 桶内；注意临界剖面在桶内但不是 cl,a = 0.10 适应点。','Left: subscript 1 gives bucket half-width ±0.1, while the first digit after the dash gives design centre cl,a = 0.1. Right: the entire span [0, 0.1451] fits inside [0, 0.20]; the critical section lies inside the bucket but off exact adaptation.')
+ }else if(id==='sweep'){
+  svg=panel(6,316,lb('1. 为什么后掠能降马赫数？（速度三角形）','1. How sweep lowers Mach (velocity triangle)'))
+   +panel(330,344,lb('2. C6:17 双曲线声速判据图','2. C6:17 dual-curve sonic test'))
+   // Left: swept wing top view + velocity decomposition
+   +P('M88 52L272 138L244 190L62 106Z','lf-fill')+P('M88 52L272 138L244 190L62 106Z','lf-main')
+   +L1(62,52,298,52,'lf-dash-navy')+P('M144 52A56 56 0 0 1 138 76','lf-ochre')+T1(152,70,'Φ','lf-ochre')
+   +ARR(158,158,158,86,'lf-main')+T1(148,132,'V₀','lf-main','end')
+   // Normal component (perpendicular to LE) and tangential component (along LE)
+   +ARR(158,158,191,89,'lf-good')+T1(200,90,lb('法向 Vn = V₀cosΦ','Vn = V₀cosΦ'),'lf-good')
+   +ARR(191,89,158,86,'lf-sub')+T1(174,77,'Vt','lf-muted')
+   +R(20,192,288,30,'lf-note',6)+T1(164,205,lb('沿前缘 Vt 不改压力，实翼 Mn = M₀cosΦ','Vt leaves p unchanged → real Mn = M₀cosΦ'),'lf-main','middle')
+   +T1(164,218,lb('实翼 Φ 与等效角 φi 换算：tan Φ = m tan φi','Convert real Φ & equiv. φi: tan Φ = m tan φi'),'lf-ochre','middle')
+   // Right: C6:17 dual curve Cp,i,min and Cp,min vs phi_i
+   +L1(364,200,364,46,'lf-axis')+L1(364,46,650,46,'lf-axis')
+   +T1(354,50,'0','lf-muted','end')+T1(354,126,'Cp','lf-main','end')+T1(648,38,'φᵢ','lf-muted')
+   // Admissible green zone to the right of crossing x=484
+   +R(484,46,166,154,'lf-good-fill',0)
+   // Upper incompressible Cp,i,min curve
+   +CRV(s=>[364+278*s,46+52*Math.cos(s*Math.PI/2)**2],80,'lf-dash-navy')
+   +T1(374,64,lb('不可压 Cp,i,min','Incomp. Cp,i,min'),'lf-muted')
+   // Lower compressible Cp,min = Cp,i,min/m^2 curve (crosses y=132 at cos^2=86/142 -> s=0.432 -> x=484)
+   +CRV(s=>[364+278*s,46+142*Math.cos(s*Math.PI/2)**2],80,'lf-hot')
+   +T1(500,178,lb('可压 Cp,min = Cp,i/m²','Comp. Cp,min = Cp,i/m²'),'lf-hot')
+   // Horizontal Cp,cr line at y=132, crossing x=484? Wait: let's compute exact: cos(0.432*pi/2)^2 = cos(38.9deg)^2 = 0.606, 46+142*0.606=132.0! Exact x = 364 + 278*0.432 = 484.1!
+   +L1(364,132,650,132,'lf-dash')+L1(484,132,484,200,'lf-dash')+C(484,132,4.5,'lf-hot-dot')
+   +T1(598,148,'Cp,cr','lf-hot')+T1(484,216,'φi,min','lf-hot','middle')
+   +T1(584,96,lb('许用亚声速区','Admissible'),'lf-good','middle')+T1(584,112,'Cp,min > Cp,cr','lf-good','middle')
+   +T1(424,216,lb('超临界(禁)','Sonic/fail'),'lf-muted','middle')
+  cap=lb('左图：斜吹机翼把来流拆成沿前缘滑过的 Vt（不生压差）与垂直撞向剖面的 Vn，故实翼法向马赫数降为 Mn = M₀cosΦ。右图：增大后掠角使负的最小压强系数向 0 上升，越过声速红线 Cp,cr 右侧才严格亚声速（仅下界，非最优）。','Left: flow along the leading edge (Vt) creates no pressure change; the section sees only normal speed, giving real Mn = M₀cosΦ. Right: more sweep lifts negative Cp,min above the sonic line Cp,cr (a lower bound only, not an optimum).')
+ }else if(id==='friction'){
+  svg=panel(6,336,lb('1. 拼装积木法：机身/机翼长度基准与遮挡印迹','1. Component buildup: length rules & footprints'))
+   +panel(350,324,lb('2. 零升阻力 CD0 四步计算流水线','2. Four-step CD0 buildup pipeline'))
+   // Left: simple top-down aircraft with D from nose vs L own length + footprint overlaps
+   +R(28,104,290,26,'lf-fill',13)+R(28,104,290,26,'lf-main',13)
+   +P('M130 104L188 46H216L176 104Z','lf-fill')+P('M130 104L188 46H216L176 104Z','lf-main')
+   +P('M130 130L188 188H216L176 130Z','lf-fill')+P('M130 130L188 188H216L176 130Z','lf-main')
+   // Tail
+   +P('M272 104L302 72H318L298 104Z','lf-fill')+P('M272 130L302 162H318L298 130Z','lf-fill')
+   // Footprint overlaps highlighted in ochre
+   +R(134,104,42,26,'lf-ochre-fill',3)+R(274,106,24,22,'lf-ochre-fill',3)
+   // D from nose arrow
+   +ARR(28,148,140,148,'lf-hot')+T1(84,164,lb('中部件：距机鼻距离 D','Central: nose distance D'),'lf-hot','middle')
+   // Own length L on wing
+   +ARR(164,68,200,68,'lf-good')+T1(238,62,lb('侧部件：自身长 L','Lateral: own L'),'lf-good','middle')
+   +T1(155,121,lb('印迹','Cut'),'lf-ochre','middle')
+   +R(20,188,308,34,'lf-note',6)+T1(174,203,lb('为什么不能先减面积再算？','Why NOT subtract area first?'),'lf-main','middle')
+   +T1(174,217,lb('印迹处发展长度不同 → Re、Cf 不同，须先算阻力再扣一次','Footprint has its own L → own Re & Cf → deduct drag once'),'lf-muted','middle')
+   // Right: 4-step boxes
+   +R(370,40,284,34,'lf-sub-box',6)+T1(382,61,lb('① 图 1 (M₀, Zp) → 单位雷诺数 V/ν','① Fig. 1 (M₀, Zp) → unit Re = V/ν'),'lf-main')
+   +ARR(512,74,512,88,'lf-sub')
+   +R(370,88,284,34,'lf-sub-box',6)+T1(382,109,lb('② 每行独立算 ReL = (V/ν)·L（或 D）','② Each row: ReL = (V/ν)·L (or D)'),'lf-main')
+   +ARR(512,122,512,136,'lf-sub')
+   +R(370,136,284,34,'lf-sub-box',6)+T1(382,157,lb('③ 图 2 查平均 Cf → 平板阻力 Cf·Swet/Sref','③ Fig. 2 mean Cf → flat-plate Cf·Swet/Sref'),'lf-good')
+   +ARR(512,170,512,184,'lf-sub')
+   +R(370,184,284,36,'lf-good-fill',6)+T1(382,206,lb('④ 宿主扣印迹阻力，最后乘形状系数 Kf','④ Subtract footprints from host, then × Kf'),'lf-main')
+  cap=lb('左图：中央部件（机身、尾翼、起落架罩）从机鼻量距离 D，侧向部件（机翼、短舱、吊挂）用自身长度 L；橙色遮挡印迹各有自己的 L 与 Cf，所以必须先算平板阻力再扣减。右图：四步核算流程。','Left: central items use distance D from the nose while lateral items use their own length L; shaded footprints have their own L and Cf, so deduct drag rather than area. Right: 4-step workflow.')
+ }else{
+  svg=panel(6,332,lb('1. 极曲线 CL–CD 与最大升阻比 (L/D)max','1. Drag polar CL–CD & max L/D'))
+   +panel(346,328,lb('2. 跨声速阻力发散 CD–M（D8:10–11）','2. Transonic drag rise CD–M (D8:10–11)'))
+   // Left: parabolic polar CD horizontal, CL vertical
+   +L1(48,188,314,188,'lf-axis')+L1(48,188,48,44,'lf-axis')
+   +T1(316,192,'CD','lf-muted')+T1(56,52,'CL','lf-main')
+   +CRV(s=>[48+44+170*s*s,188-132*s],70,'lf-main')
+   // Tangent from origin (48,188) touching at s=sqrt(44/170)=0.509 -> x=48+88=136, y=188-67.2=120.8
+   +L1(48,188,226,52,'lf-good')
+   +L1(92,188,92,194,'lf-axis')+L1(136,121,136,188,'lf-dash')+C(136,121,4.5,'lf-good-dot')
+   +T1(92,208,'CD0','lf-muted','middle')+T1(136,208,'2·CD0','lf-good','middle')
+   +T1(152,114,lb('原点切点：(L/D)max','Origin tangent: (L/D)max'),'lf-good')
+   +T1(152,130,lb('此时 CDi = CD0','where CDi = CD0'),'lf-muted')
+   +R(20,214,304,16,'lf-note',4)+T1(172,226,lb('切记：受力 / 物理 / 现象 3 套分类勿混加','Do not mix Force / Physics / Phenom. frameworks'),'lf-hot','middle')
+   // Right: transonic drag rise CD vs M
+   +L1(378,188,650,188,'lf-axis')+L1(378,188,378,44,'lf-axis')
+   +T1(652,192,'M','lf-muted')+T1(386,52,'CD','lf-main')
+   +P('M384 156H508Q558 156 574 134Q594 102 612 52','lf-hot')
+   +L1(520,156,520,188,'lf-dash')+C(520,156,3.5,'lf-ochre-dot')+T1(512,206,'Mcr','lf-ochre','middle')
+   +L1(574,134,574,188,'lf-dash')+C(574,134,4.5,'lf-hot-dot')+T1(578,206,'MD','lf-hot','middle')
+   +T1(442,146,lb('亚声速近乎平直','Subsonic nearly flat'),'lf-muted','middle')
+   +T1(442,74,lb('MD 判据 (D8:10–11)：','MD criteria (D8:10–11):'),'lf-main')
+   +T1(442,92,'dCD/dM = 0.1','lf-hot')
+   +T1(442,108,lb('或 CD,comp = 20 d.c.','or CD,comp = 20 d.c.'),'lf-hot')
+   +R(362,212,298,18,'lf-note',4)+T1(511,225,lb('后掠 φ↑ → MD↑ · 厚度 t/c↑ → MD↓','Sweep φ↑ → MD↑ · thickness t/c↑ → MD↓'),'lf-good','middle')
+  cap=lb('左图：极曲线横轴是 CD、纵轴是 CL，从原点画切线刚好切在 CDi = CD0 处给出最大升阻比。右图：马赫数越过临界 Mcr 后激波阻力骤升，以斜率 0.1 或压缩阻力 20 d.c. 界定发散马赫数 MD。','Left: on the standard CL(CD) polar, the tangent from the origin touches at CDi = CD0, giving max L/D. Right: above Mcr wave drag climbs sharply; MD is defined by dCD/dM = 0.1 or CD,comp = 20 d.c.')
+ }
+ return '<figure class="lesson-fig"><svg class="lesson-svg" viewBox="0 0 680 238" role="img" aria-label="'+esc(cap)+'">'+svg+'</svg><figcaption>'+esc(cap)+'</figcaption></figure>'
+}
 
 ;
 const _rlKinds = ['definition', 'theorem', 'proposition', 'example', 'warning'];
@@ -2526,11 +2848,13 @@ function _rlDefsBox(b) {
 }
 
 function _rlEqsBox(b) {
-  return '<div class="nr-eqs">' +
-    b.eq.map(([t, tex]) =>
+  const equations = list => '<div class="nr-eqs">' +
+    list.map(([t, tex]) =>
       '<div class="nr-eq"><div class="nr-eq-label">' + lang(t[0], t[1]) + '</div>' + formula(tex, 'key') + '</div>'
     ).join('') +
     '</div>';
+  return '<div class="ls-checkpoint"><b>'+lang('本讲要会','What to practise')+'</b>'+reading(...b.focus)+'</div>'+
+    equations(b.eq)+(b.extraEq.length ? details(lang('核心推导与拓展公式（综合大题必会）','Core derivations & extended formulas (comprehensive exam)'),equations(b.extraEq),'nr-check') : '')
 }
 
 function _rlSolutionSteps(q) {
@@ -2581,8 +2905,8 @@ function _rlFastExample(unitId, coreQs) {
     '</div>' +
     coreQs.map((q, j) => {
       const b = bBy(q.block);
-      const expr = b?.eq?.[0] ? (b.id==='load' ? b.eq[0][1].split(',\\qquad ') : [b.eq[0][1]])
-        .map(tex=>renderTeXString(tex,true)).join('') : '';
+      const eq = b.eq[b.exampleEq[q.id]][1];
+      const expr = eq.split(/,\s*\\q{1,2}uad\s*/).map(tex=>renderTeXString(tex,true)).join('');
       return '<div data-ls-case="' + j + '"' + (j === active ? '' : ' hidden') + '>' +
         '<div class="ls-key">' + lang(q.title[0], q.title[1]) + '</div>' +
         (expr ? '<div class="ls-expression">' + expr + '</div>' : '') +
@@ -2598,13 +2922,14 @@ function _rlFastExample(unitId, coreQs) {
 }
 
 function _rlFastGaps(id, extraIds) {
-  const extraQs = extraIds.map(qBy);
+  const extraQs = extraIds.map(qBy).sort((a,b)=>Number(!!b.priority)-Number(!!a.priority));
   return '<section class="nr-more" id="gaps" tabindex="-1">' +
     '<h3>' + lang('TD 补漏自查题', 'Gap checks') + ' · ' + extraQs.length + '</h3>' +
     '<p>' + lang('先试着回答，卡住再展开看第一步，按需打开下方补漏原题独立作答。完成补漏才算覆盖全部 40 小问。', 'Try these checks first. Expand one for the first step, then open the remaining questions below as needed for full 40-question coverage.') + '</p>' +
     extraQs.map(q =>
       '<details class="nr-extra">' +
-      '<summary>' + esc(q.id) + ' · ' + lang(q.title[0], q.title[1]) + '</summary>' +
+      '<summary>' + (q.priority?lang('优先补练','Priority')+' · ':'') + esc(q.id) + ' · ' + lang(q.title[0], q.title[1]) + '</summary>' +
+      (q.priority ? '<div class="ls-checkpoint">'+reading(...q.priority)+'</div>' : '')+
       reading(q.prompt[0], q.prompt[1], 'quiz-prompt') +
       '<details class="nr-check"><summary>' + lang('只看第一步', 'First step only') + '</summary>' +
       reading(q.hint[0], q.hint[1]) + '</details>' +
@@ -2670,6 +2995,7 @@ function knowledge(b, card = false, partIdx = null) {
       '<a href="#f-' + b.group + '">' + lang('最短路径', 'Fast track') + ' · ' + numeric(b.group) + ' ↗</a>' +
       '</span>' +
       '<a class="nr-lab" href="#lab-' + labIdx + '">' + lang('交互图解', 'Interactive lab') + ' · ' + lang(D.labs[labIdx][0], D.labs[labIdx][1]) + ' ↗</a></div>' +
+      (typeof lessonFigure === 'function' ? lessonFigure(b.id) : '') +
       _rlDefsBox(b) +
       _rlEqsBox(b) +
       '<div class="def"><span class="box-t">' + lang('推导要点', 'Key step') + '</span>' + reading(b.info[0], b.info[1]) + '</div>' +
@@ -2693,6 +3019,7 @@ function knowledge(b, card = false, partIdx = null) {
     refs(b.refs) +
     '</span>' +
     '<a class="nr-lab" href="#lab-' + labIdx + '">' + lang('交互图解', 'Interactive lab') + ' · ' + lang(D.labs[labIdx][0], D.labs[labIdx][1]) + ' ↗</a></div>' +
+    (typeof lessonFigure === 'function' ? lessonFigure(b.id) : '') +
     _rlDefsBox(b) +
     _rlEqsBox(b) +
     '<div class="ls-line"><div class="nr-eq-label">' + lang('推导要点', 'Key step') + '</div>' + reading(b.info[0], b.info[1]) + '</div>' +
@@ -2819,7 +3146,7 @@ function lesson(f) {
 
   const fastIntro = '<div class="ls-intro">' +
     '<b>' + lang('掌握进度', 'Mastery') + ' <span data-progress="fast">' + n + ' / 40</span><span class="sr-only" aria-hidden="true"><i style="width:' + (100 * n / 40) + '%"></i></span></b>' +
-    '<span>' + lang('5 讲优先练 18 道代表题；每讲含“TD 补漏”自查与选做原题，补全其余 22 问。', 'Five units prioritize 18 representative questions; use gap checks and optional questions in each unit for the remaining 22.') +
+    '<span>' + lang('5 讲先练 18 道代表题。其余 22 问中，建议优先补练 8 问，重点检查推导、读图和适用条件。', 'Start with 18 examples across five units. Of the 22 remaining questions, try the eight priority checks on derivations, graphs and assumptions first.') +
     ' · <small id="concept">' + lang('课件概念', 'Lecture concepts') + '　' + concepts('fast') + ' / ' + D.blocks.length + '</small></span>' +
     '<a href="#drill">' + lang('计时加练', 'Timed drills') + ' ↗</a></div>';
 
@@ -2884,7 +3211,7 @@ function methods() {
     '<details class="sprint-method ' + (i % 2 ? 'indigo' : 'navy') + '" id="td-type-' + g.id + '">' +
     '<summary><span>' + g.id + '</span>' + lang(g.track[0], g.track[1]) + '<small>' + g.ids.length + ' Q</small></summary>' +
     '<div class="sprint-body">' +
-    g.blocks.map(b => reading(b.info[0], b.info[1]) + formula(b.eq[0][1], 'key')).join('') +
+    g.blocks.map(b => reading(...b.focus) + formula(b.eq[b.exampleEq[b.star[0]]][1], 'key')).join('') +
     '<p>' +
     g.labs.map(k => '<a href="#lab-' + k + '">' + lang('打开交互实验', 'Open lab') + ' · ' + lang(D.labs[k][0], D.labs[k][1]) + ' ↗</a>').join(' · ') +
     ' · <a href="#f-' + g.num + '">' + lang('最短路径第 ' + g.num + ' 讲', 'Fast-track unit ' + g.num) + ' ↗</a></p>' +
@@ -3011,34 +3338,48 @@ function syncLessonDone() {
 ;
 function grade(raw,a){
  let factor=1
+ if(/\d\s+\d/.test(String(raw).trim().replace(/\s+10(?:⁶|\^6)(?:\s*m(?:⁻¹|\^-1))?$/i,'')))return false
  if(a.unit==='10⁶ m⁻¹'){
   let text=String(raw).trim().replace(/[−–]/g,'-')
   const inv=/\s*(?:m(?:\^?-1|⁻¹)|\/m)$/i
+  const million=/\s*(?:[×*x]\s*)?10(?:⁶|\^6)$/
   if(inv.test(text)){
    text=text.replace(inv,'').trim()
-   const million=/\s*(?:[×*x]\s*)?10(?:⁶|\^6)$/
    if(million.test(text))text=text.replace(million,'').trim()
    else factor=1e-6
+  }else if(million.test(text)){
+   text=text.replace(million,'').trim()
   }
   raw=text
  }
- const s=String(raw).trim().normalize('NFKC').replace(/[−–]/g,'-').replace(/,/g,'.').replace(/\s+/g,'').replace(/×10\^([+-]?\d+)/i,'e$1')
- const m=s.match(/^([+-]?)(?:(\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?)?(\*?(?:pi|π))?(?:\/(\d+(?:\.\d+)?))?([A-Za-z°%².0-9^]*)$/i)
- if(!m||(!m[2]&&!m[4])||/[0-9]/.test(m[6][0]||'')||m[4]?.startsWith('*')&&!m[2])return false
- let v=(m[1]==='-'?-1:1)*Number(m[2]||1)*10**Number(m[3]||0)*(m[4]?Math.PI:1)/Number(m[5]||1)
- if(m[6]&&!/^(?:d\.?c\.?|cd|[a-z]+(?:\^?2)?|°)$/i.test(m[6]))return false
+ const s=String(raw).trim().replace(/([×*x])\s*10([⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,'$110^$2').normalize('NFKC').replace(/[−–]/g,'-').replace(/,/g,'.').replace(/\s+/g,'').replace(/[×*x]10\^([+-]?\d+)/i,'e$1')
+ const m=s.match(/^([+-]?)(?:(\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?)?(\*?(?:pi(?![a-z])|π))?(?:\/(?:\((?:(\d+(?:\.\d+)?)(?:\*?(pi(?![a-z])|π))?|(pi(?![a-z])|π))\)|(?:(\d+(?:\.\d+)?)(?:\*?(pi(?![a-z])|π))?|(pi(?![a-z])|π))))?([A-Za-z°%².0-9^]*)$/i)
+ if(!m||(!m[2]&&!m[4])||/[0-9]/.test(m[11][0]||'')||m[4]?.startsWith('*')&&!m[2])return false
+ const denNum=m[5]||m[8],denPi=m[6]||m[7]||m[9]||m[10]
+ let v=(m[1]==='-'?-1:1)*Number(m[2]||1)*10**Number(m[3]||0)*(m[4]?Math.PI:1)/(Number(denNum||1)*(denPi?Math.PI:1))
+ if(m[11]&&!/^(?:d\.?c\.?|c[dx](?:0|i)?|[a-z]+(?:\^?2)?|°)$/i.test(m[11]))return false
  v*=factor
- let u=m[6].toLowerCase().replaceAll('.','').replace('^',''),target=a.unit.normalize('NFKC').toLowerCase().replaceAll('.','').replace('^','')
+ let u=m[11].toLowerCase().replaceAll('.','').replace('^',''),target=a.unit.normalize('NFKC').toLowerCase().replaceAll('.','').replace('^','')
  if(target==='deg')target='°'
  if(u==='deg')u='°'
- if(!u&&m[4]&&target==='°')u='rad'
+ if(!u&&(m[4]||denPi)&&target==='°')u='rad'
  if(u&&u!==target){
-  const groups=[{rad:1,'°':Math.PI/180},{m:1,cm:.01,mm:.001,km:1e3},{m2:1,cm2:1e-4,mm2:1e-6},{dc:1e-4,cd:1},{pa:1,kpa:1e3}]
+  const groups=[{rad:1,'°':Math.PI/180},{m:1,cm:.01,mm:.001,km:1e3},{m2:1,cm2:1e-4,mm2:1e-6},{dc:1e-4,cd:1,cx:1,cdi:1,cxi:1,cd0:1,cx0:1},{pa:1,kpa:1e3}]
   const g=groups.find(g=>Object.hasOwn(g,u)&&Object.hasOwn(g,target))
   if(!g)return false
   v*=g[u]/g[target]
  }
+ if(a.nonnegative&&v<0)return false
+ if(v===0&&m[2]&&/[1-9]/.test(m[2]))return false
  return Number.isFinite(v)&&(!a.value||Math.sign(a.value)===Math.sign(v))&&Math.abs(v-a.value)<=a.tol+1e-12
+}
+// Require one complete basis. Check any additional basis the learner has started.
+function gradedSlots(q,values){
+ const filled=i=>String(values[i]??'').trim()!==''
+ const bases=new Set(q.answers.filter((a,i)=>a.basis&&filled(i)).map(a=>a.basis))
+ const missingBasis=q.answers.some(a=>a.basis)&&!bases.size
+ const active=q.answers.map((a,i)=>a.basis?bases.has(a.basis):!a.supplement||filled(i))
+ return {active,missingBasis,count:active.filter(Boolean).length}
 }
 function entry(mode,id){
  const k=mode+'/'+id
@@ -3052,7 +3393,7 @@ function question(q,mode){
  const auto=q.answers.length>0
  const head='<div class="card-kicker"><span>'+esc(id)+(q.marks?' · '+q.marks+' '+lang('分','pts'):'')+'</span><span class="sub-kicker">'+lang(b.title[0],b.title[1])+'</span><a class="anchor" href="#q-'+id+'" aria-label="'+esc(id)+'">¶</a></div>'
  const meta='<div class="ft-tags">'+ref(id.slice(0,2)+':'+q.page)+(id.startsWith('T2')&&q.page!==1?ref('T2:1'):'')+btn(lang('回看基础','Foundations')+' ↗','backbase',b.id,'page-link')+'</div>'
- const inputs=auto?'<div class="ft-steps">'+q.answers.map((a,j)=>'<div class="ft-step"><label class="ft-row num"><span class="ft-no" aria-hidden="true">'+(j+1)+'</span><span>'+(a.supplement?lang('附加自查 · ','Extra · '):a.given?lang('订正给定 · ','Given · '):'')+(a.en?lang(a.label,a.en):esc(a.label))+(a.unit?' · '+esc(a.unit):'')+'</span><input type="text" class="ft-value" size="6" autocomplete="off" autocapitalize="off" spellcheck="false" data-field="'+j+'" value="'+esc((r.vals||[])[j]||'')+'" placeholder="…" /></label></div>').join('')+'</div><div class="ft-tip">'+lang('默认用所示单位。含 π 的角度按弧度，阻力系数可加 CD。','Bare values use the label unit. Angles with π use radians. Append CD for a drag coefficient.')+'</div>':''
+ const inputs=auto?(q.basisHint?'<p class="ft-tip">'+T(q.basisHint)+'</p>':'')+'<div class="ft-steps">'+q.answers.map((a,j)=>'<div class="ft-step"><label class="ft-row num"><span class="ft-no" aria-hidden="true">'+(j+1)+'</span><span>'+(a.supplement?lang('附加自查 · ','Extra · '):a.given?lang('订正给定 · ','Given · '):'')+(a.en?lang(a.label,a.en):esc(a.label))+(a.unit?' · '+esc(a.unit):'')+'</span><input type="text" class="ft-value" size="6" autocomplete="off" autocapitalize="off" spellcheck="false" data-field="'+j+'" value="'+esc((r.vals||[])[j]||'')+'" placeholder="…" /></label></div>').join('')+'</div><div class="ft-tip">'+lang('附加自查可留空。默认用所示单位，含 π 的角度按弧度（支持如 0.04/π），阻力系数可加 CD 或 Cx。','Extra fields may be left blank. Bare values use the label unit. Angles with π use radians (including e.g. 0.04/π). Append CD or Cx for a drag coefficient.')+'</div>':''
  const solution='<div class="answer"><p class="lab-note">'+answerSource(id)+'</p>'+reading(q.solution[0],q.solution[1],'quiz-prompt')+
   '<div class="ft-tags"><b>'+lang('出处','Refs')+'</b>'+refs(q.refs)+(id==='T3.1'?link('methods',lang('分项核算表','Component ledger')+' ↗'):'')+'</div>'+
   '<div class="ls-checkpoint"><b>'+lang('检查点','Checklist')+'</b>'+reading(q.rubric[0],q.rubric[1],'quiz-prompt')+'</div>'+
@@ -3062,7 +3403,9 @@ function question(q,mode){
  return '<article class="card example quiz-question question" id="'+k+'" data-id="'+id+'" data-mode="'+mode+'">'+
   head+'<h3>'+lang(q.title[0],q.title[1])+'</h3>'+meta+
   reading(q.prompt[0],q.prompt[1],'quiz-prompt')+
-  (id.startsWith('T3')?'<div class="ft-tags"><b>'+lang('数据表与附图','Data & figures')+'</b>'+refs(['T3:1','T3:2','T3:5','T3:6','T3:7'])+'</div>':'')+
+  (id==='T2.5.3'?'<div class="ft-tags">'+lang('对照图','Paired plots')+ref('C6:18')+'</div>':'')+
+  (id.startsWith('T3')?'<div class="ft-tags"><b>'+lang('数据表与附图','Data & figures')+'</b>'+refs({'T3.1':['T3:1','T3:2','T3:5','T3:7'],'T3.2':['T3:1','T3:6'],'T3.3':['T3:4','D8:9'],'T3.4':['T3:1','T3:2','T3:3','T3:4']}[id])+'</div>':'')+
+  (q.standalone?details(lang('单独练习参考底数（原卷不提供）','Standalone carry-over values (not given on sheet)'),reading(q.standalone[0],q.standalone[1],'quiz-prompt'),'nr-check standalone-givens'):'')+
   details(lang('只看第一步','First step only'),reading(q.hint[0],q.hint[1],'quiz-prompt'),'nr-check hint')+
   inputs+
   '<label class="ls-field">'+lang('推导记录','Working notes')+'<textarea rows="2" data-field="note" aria-label="'+esc(plain(['推导记录','Working']))+'" placeholder="'+esc(plain(['记录推导、作图要点或纸笔结果…','Record your reasoning or sketch notes…']))+'">'+esc(r.note||'')+'</textarea></label>'+
@@ -3073,21 +3416,23 @@ function question(q,mode){
 }
 function refreshQ(el,mutate=false){
  const {id,mode}=el.dataset,q=qBy(id),r=entry(mode,id)
- const auto=q.answers.length>0,extra=auto&&q.answers.every(a=>a.supplement),skipped=extra&&!(r.vals||[]).some(Boolean)
+ const auto=q.answers.length>0
+ const {active,missingBasis,count}=gradedSlots(q,r.vals||[])
+ const skipped=auto&&!missingBasis&&!count
  let good=0
  el.querySelectorAll('.num input').forEach((input,i)=>{
-  const ok=grade(input.value,q.answers[i])
-  input.dataset.ok=r.checked?String(ok):''
+  const ok=active[i]&&grade(input.value,q.answers[i])
+  input.dataset.ok=r.checked&&active[i]?String(ok):''
   const step=input.closest('.ft-step')
   if(step){
    step.classList.toggle('ft-ok',!!(r.checked&&ok))
-   step.classList.toggle('ft-fix',!!(r.checked&&!ok&&!skipped))
+   step.classList.toggle('ft-fix',!!(r.checked&&active[i]&&!ok))
    const no=step.querySelector('.ft-no')
-   if(no)no.textContent=r.checked&&!skipped?(ok?'✓':'×'):String(i+1)
+   if(no)no.textContent=r.checked&&active[i]?(ok?'✓':'×'):String(i+1)
   }
   if(ok)good++
  })
- const pass=!auto||skipped||r.checked&&good===q.answers.length
+ const pass=!auto||skipped||r.checked&&!missingBasis&&good===count
  if(mutate){
   S[mode][id]=!!(pass&&r.self)
   if(r.checked&&!pass)S.weak[id]=true
@@ -3100,7 +3445,9 @@ function refreshQ(el,mutate=false){
  if(res){
   if(auto&&r.checked){
    res.className='result ft-review'+(pass&&!skipped?' ft-success':'')
-   res.innerHTML=skipped?'<strong>'+lang('附加自查未填写','Optional check skipped')+'</strong>':'<strong>'+good+' / '+q.answers.length+' · '+(pass?lang('正确','Correct'):lang('已归入弱项','Saved to weak list'))+'</strong>'
+   const msg=missingBasis?lang('请填写题面或订正中的一套数值','Complete one data set, given or printed'):
+    skipped?lang('附加自查未填写','Optional check skipped'):good+' / '+count+' · '+(pass?lang('正确','Correct'):lang('已归入弱项','Saved to weak list'))
+   res.innerHTML='<strong>'+msg+'</strong>'
   }else{
    res.className='result'
    res.innerHTML=''
@@ -3221,14 +3568,29 @@ function drill(){
 
 ;
 function ledger(){
- return '<section class="sprint-route"><h2>'+L('阻力分项复算','Drag ledger')+'</h2><p>'+L('按题面长度复核，行 f 改用 2.5 m 查图，其余沿用原表摩擦系数。接触面积带负号。原解的翼形状系数为 1.5，题面为 1.55，须注明采用哪组。','Read f at 2.5 m and retain the other printed friction coefficients. Footprints have negative signs. State whether the wing factor is 1.5 as worked or 1.55 as given.')+'</p>'+refs(['T3:1','T3:2','T3:3','T3:5'])+'<div class="tbl-wrap"><table class="sprint-table"><thead><tr><th>'+L('部件','Item')+'</th><th>L / m</th><th>S / m²</th><th>Re / 10⁶</th><th>Cf × 10³</th><th>'+L('原表','Printed')+'</th><th>'+L('复算','Rebuilt')+' d.c.</th></tr></thead><tbody>'+D.drag.map(v=>'<tr><td>'+v.id+' '+T(v.name)+'</td>'+[v.L_given_p1_m,v.S_m2,v.Re_recalc_p1_1e6,v.Cf_recalc_1e3,v.dc_ref_table1,v.dc_recalc_p1_refcf].map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+link('q-T3.1',L('查看计算过程','Calculation steps')+' ↗')+'</section>'
+ const hostCn={Fuselage:'机身',Wing:'机翼',Stabilizer:'平尾',Fin:'垂尾',Nacelles:'短舱',Masts:'吊挂','Landing gear fairing':'起落架整流罩','Flaps fairing':'襟翼整流罩'}
+ const sumRef=D.drag.reduce((s,v)=>s+v.dc_ref_table1,0),sumReb=D.drag.reduce((s,v)=>s+v.dc_recalc_p1_refcf,0),sumDig=D.drag.reduce((s,v)=>s+v.dc_recalc_fig2_digitized,0)
+ const groups=['Fuselage','Wing','Fin','Stabilizer','Masts','Nacelles','Landing gear fairing','Flaps fairing'].map(g=>{
+  const rows=D.drag.filter(v=>v.component_group===g),kfG=rows[0].Kf_given_p2,kfR=rows[0].Kf_ref_p3
+  const reb=rows.reduce((s,v)=>s+v.dc_recalc_p1_refcf,0)*kfG,dig=rows.reduce((s,v)=>s+v.dc_recalc_fig2_digitized,0)*kfG
+  return {g,kfG,kfR,ref:rows[0].ref_table2_group_cx0_dc,reb,dig}
+ })
+ const cd0Ref=groups.reduce((s,x)=>s+x.ref,0),cd0Reb=groups.reduce((s,x)=>s+x.reb,0),cd0Dig=groups.reduce((s,x)=>s+x.dig,0)
+ return '<section class="sprint-route"><h2>'+L('阻力分项复算','Drag ledger')+'</h2><p>'+L('表 1 逐行按题面长度核对：行 (f) 题面 2.5 m（图 2 读 2.68，表 1 原误作 3.2 m / 2.57 / −0.3 d.c.），行 (8) 原误印 1.3 d.c.；“复算”列沿用其余 14 行原表摩擦系数，“图 2 像素”列给出独立数字化图 2 结果。表 2 汇总比较原解（机翼 Kf = 1.5）与题面（Kf = 1.55）。','Table 1 checks every row at the stated lengths: row (f) uses 2.5 m (Cf ≈ 2.68 vs printed 3.2 m / 2.57 / −0.3 d.c.) and row (8) corrects misprinted 1.3 d.c. “Rebuilt” keeps the other 14 printed Cf values; “Fig. 2” shows independent chart digitization. Table 2 compares printed (wing Kf = 1.5) and given (Kf = 1.55) totals.')+'</p>'+refs(['T3:1','T3:2','T3:3','T3:5'])+
+ '<div class="tbl-wrap"><table class="sprint-table"><thead><tr><th>'+L('部件 / 印迹','Item / footprint')+'</th><th>'+L('宿主','Host')+'</th><th>Kf</th><th>L / m</th><th>S / m²</th><th>Re / 10⁶</th><th>Cf × 10³</th><th>'+L('原表','Printed')+'</th><th>'+L('复算','Rebuilt')+'</th><th>'+L('图 2 像素','Fig. 2')+' d.c.</th></tr></thead><tbody>'+
+ D.drag.map(v=>'<tr><td>'+v.id+' '+T(v.name)+(v.id==='(f)'?' <small>('+L('原 3.2 m / 2.57','pr. 3.2 m / 2.57')+')</small>':'')+'</td><td>'+L(hostCn[v.component_group],v.component_group)+'</td><td>'+(v.Kf_given_p2===v.Kf_ref_p3?v.Kf_given_p2:v.Kf_given_p2+' / '+v.Kf_ref_p3)+'</td>'+[v.L_given_p1_m,v.S_m2,v.Re_recalc_p1_1e6,v.Cf_recalc_1e3,v.dc_ref_table1,v.dc_recalc_p1_refcf.toFixed(2),v.dc_recalc_fig2_digitized.toFixed(2)].map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+
+ '<tr><td><strong>'+L('平板合计 Σ CDFPP','Flat-plate Σ CDFPP')+'</strong></td><td colspan="6">'+L('表 1 印刷底栏 131.6；逐行直和 129.9','Printed Table 1 footer 131.6; raw row sum 129.9')+'</td><td><strong>'+sumRef.toFixed(1)+'</strong></td><td><strong>'+sumReb.toFixed(2)+'</strong></td><td><strong>'+sumDig.toFixed(2)+'</strong></td></tr></tbody></table></div>'+
+ '<div class="tbl-wrap"><table class="sprint-table"><thead><tr><th>'+L('表 2 分部件汇总','Table 2 component summary')+'</th><th>Kf ('+L('题面 / 原解','given / pr.')+')</th><th>'+L('原表 2','Printed T2')+' d.c.</th><th>'+L('混合复算','Hybrid rebuilt')+' d.c.</th><th>'+L('全图 2 读数','Full Fig. 2')+' d.c.</th></tr></thead><tbody>'+
+ groups.map(x=>'<tr><td>'+L(hostCn[x.g],x.g)+'</td><td>'+(x.kfG===x.kfR?x.kfG:x.kfG+' / '+x.kfR)+'</td><td>'+x.ref.toFixed(1)+'</td><td>'+x.reb.toFixed(2)+'</td><td>'+x.dig.toFixed(2)+'</td></tr>').join('')+
+ '<tr><td><strong>'+L('零升阻力总计 CD0','Zero-lift total CD0')+'</strong></td><td>—</td><td><strong>'+cd0Ref.toFixed(1)+'</strong></td><td><strong>'+cd0Reb.toFixed(2)+'</strong></td><td><strong>'+cd0Dig.toFixed(2)+'</strong></td></tr></tbody></table></div>'+
+ link('q-T3.1',L('查看计算过程','Calculation steps')+' ↗')+'</section>'
 }
 function sources(){
  return heading('资料覆盖与原件','Sources and coverage',L('共 13 个文件、215 个物理页。导论两份逐字节相同，合用 23 张扫描。去重后 192 页。T1 学生卷由 Word 导出，封面为第 1 页。','13 files and 215 physical pages. Two byte-identical introductions share 23 scans, yielding 192 unique pages. The T1 student DOCX was exported with Word. Covers count as page one.'))+
  '<section class="sprint-route"><h2>'+L('范围与缺项','Scope and gaps')+'</h2><p>'+examRules()+'</p><p>'+L('三份习题共 40 小问。T1 与 S1 配套，T2 缺教师版，T3 是题解合卷。C2 与 C3 仅提供印刷编号 27–53、55–81，未见同版其余页。未见单列第 7 讲，无法由编号断定缺课。','40 tutorial questions. T1 pairs with S1, T2 lacks an instructor key, T3 combines questions and correction. Only slides 27–53 and 55–81 of that numbered set are supplied. No separately named lecture 7 was found. Numbering alone cannot prove a missing lecture.')+'</p>'+
- '<p>'+L('考试范围据 Pascal Roches 通知。通知未说明考试语言、各部分分值和时长。90 分钟是 TD1、TD2 的练习时间。','Scope follows the notice from Pascal Roches. Exam language, weighting and duration are unspecified. The 90 minutes refer to TD1 and TD2 only.')+'</p></section>'+
+  '<p>'+L('考试要求取自学生提供的两段教师通知。通知未限定只考 TD，也未给出各部分权重或考试时长。90 分钟是 TD1、TD2 各自的练习时间。','The two instructor messages confirm the exam rules. They do not limit coverage to tutorials or specify weights or exam duration. The 90 minutes apply to each of TD1 and TD2.')+'</p></section>'+
  ''+sourceTable()+sectionLabel('source-index','原件页码索引','Slide index')+'<div>'+D.docs.map(d=>details('<b>'+d.id+'</b>　'+esc(d.name)+' · '+d.pages+' pp.'+(d.id!==d.canonical?' ≡ '+d.canonical:''),'<div class="sprint-body"><small class="hash">SHA-256　'+d.sha256+'</small>'+refs(Array.from({length:d.pages},(_,i)=>d.id+':'+(i+1)))+'</div>','sprint-method doc')).join('')+'</div>'+
- '<section class="sprint-route"><h2>'+L('课件选读','Further reading')+'</h2><p>'+L('设计组织、数值仿真、风洞与试飞工具、历史统计等背景内容不单列计时题。教师未逐页排除，仍可在此查阅。','Design organisation, simulation, testing and historical statistics have no separate timed questions. The notice did not exclude individual slides.')+'</p>'+refs(['C1:2','C1:19','C1:20','C1:21','C1:22','C1:23','C4:10','D8:12','D8:13'])+'</section>'+
+ '<section class="sprint-route"><h2>'+L('课件选读','Further reading')+'</h2><p>'+L('设计组织、数值仿真、风洞与试飞工具、历史统计等背景内容不单列计时题。此分类是复习建议，不能据此排除考查可能。','Design organisation, simulation, testing and historical statistics have no separate timed questions. These study priorities do not establish exam exclusions.')+'</p>'+refs(['C1:2','C1:19','C1:20','C1:21','C1:22','C1:23','C4:10','D8:12','D8:13'])+'</section>'+
  details(L('字体与开源声明','Fonts and licences'),'<pre>'+esc(D.licences)+'</pre>','sprint-method')
 }
 function pageWarnings(key){
@@ -3293,23 +3655,310 @@ function searchResults(terms,norm){
 }
 
 ;
-const guide=[
- [
- ['薄翼与符号','Thin section and signs',String.raw`C_l=2\int_0^1\gamma\,d\xi,\quad C_{m,LE}=-2\int_0^1\xi\gamma\,d\xi;C_{m0}=C_{m,LE}+C_l/4,\quad x_{cp}/c=-C_{m,LE}/C_l;C_l=2\pi(A_0+A_1/2),\quad C_{m0}=\pi(A_2-A_1)/4`,'二维、稳态、无黏、附着、小扰动。低头矩负，压心在零升力时失去定义。','Steady 2D inviscid attached small perturbations. Nose-down is negative. No pressure centre at zero lift.','T1:2','TH:4'],
- ['反设计','Inverse design',String.raw`\gamma_0=C_{l,a}/(1+a),\quad C_{m,LE,a}=-\gamma_0(1+a+a^2)/3;B_0=\frac{1+a^2(\ln(a^2)-1)}{4(1-a)},\ B_1=\frac{1-a}{4}[\ln((1-a)^2)-1];\alpha_a=\gamma_0(B_0-B_1)/(2\pi),\quad \alpha_0=\alpha_a-C_{l,a}/(2\pi);C_l=2\pi(\alpha-\alpha_0),\qquad\eta(0)=\eta(1)=0`,'先分段，再取面积和一次矩。计算器用自然对数和弧度。','Split the area and first moment. Use ln and RAD.','T1:3','C2:18'],
- ['后缘襟翼','Trailing-edge flap',String.raw`\xi_h=1-p,\quad\psi=\arccos(2p-1),\quad\delta_B>0\ \mathrm{down};\Delta C_l=2\delta_B(\pi-\psi+\sin\psi)=-2\pi\Delta\alpha_0;\Delta C_{l,a}=2\delta_B\sin\psi,\quad\Delta\alpha_a=-\delta_B(1-\psi/\pi);\Delta C_{m0}=-\tfrac12\delta_B\sin\psi(1-\cos\psi)`,'增量加回基线。用新截距与旧升力加增量双算。大角度和分离会破坏模型。','Add to the clean values. Cross-check by intercept and by increment. Large angles or separation invalidate the model.','T1:4','S1:4'],
- ['机翼几何与巡航','Planform and cruise',String.raw`b=\sqrt{\lambda S},\quad c_0=2S/[b(1+e)],\quad c_t=ec_0;c=c_0[1-(1-e)\bar y],\quad\bar y=2y/b;\bar c=\frac2S\int_0^{b/2}c^2\,dy=\frac{2c_0(1+e+e^2)}{3(1+e)};V_0=M_0\sqrt{\gamma RT},\quad q=\rho V_0^2/2,\quad C_z=W/(qS)`,'用全翼面积和全翼展。W 是重量。','Use full area and span. W denotes weight.','C4:18','C6:19']
- ],[
- ['可压缩亚声速','Subsonic mapping',String.raw`m=\sqrt{1-M_0^2},\quad m^2\varphi_{xx}+\varphi_{yy}+\varphi_{zz}=0;(x_i,y_i,z_i)=(x,my,mz),\quad \nabla_i^2\varphi_i=0;C_{p,i}=m^2 C_p,\quad C_{z,i}=m^2 C_z,\quad c_i=c;(\alpha_i,S_i,\lambda_i,b_i)=m(\alpha,S,\lambda,b)`,'Göthert 保弦长。PG 保留原几何，系数除以 m。','Göthert keeps chord. PG retains geometry and divides coefficients by m.','C4:31','C5:11'],
- ['临界剖面与低阻区','Peak section and bucket',String.raw`c_l=2\Gamma/(Vc),\quad\Gamma=\Gamma_0\sqrt{1-\bar y^2};c_{l,i}=\frac{2(1+e)C_{z,i}}{\pi}\frac{\sqrt{1-\bar y^2}}{1-(1-e)\bar y},\quad\bar y_*=1-e;c_{l,a}\in[c_{l,\max}-0.1,c_{l,\min}+0.1],\quad u_{pa}=c_{l,a}/4`,'梯形翼、椭圆环量。含尖端验区间。全弦平台时适应迎角为零。','Trapezoid and elliptic circulation. Include the tip. Full-chord plateau gives zero adaptation incidence.','C5:22','C6:11'],
- ['后掠判据','Sweep test',String.raw`A=1+u_p+u_{pa}+u_\alpha,\quad M_n=M_0\cos\varphi_i;C_{p,\min}=\cos^2\varphi_i(1-A_{\max}^2)/m^2>C_{p,cr};C_{p,cr}=\frac2{1.4M_0^2}\left[\left(\frac{1+0.2M_0^2}{1.2}\right)^{3.5}-1\right]`,'横轴后掠角，纵轴压力系数。交点为声速边界，取严格大于的一侧。','Pressure coefficient versus sweep. Intersection is sonic. Stay strictly above.','C6:17','C6:19'],
- ['阻力分解','Drag build-up',String.raw`Re_L=VL/\nu,\quad C_{FPP}=C_f S_{wet}/S_{ref};C_{D0}=\sum K_f(C_{FPP}-\sum C_{foot}),\quad C_{Di}=\frac{C_L^2}{\pi\lambda e};C_D=C_{D0}+C_{Di}+C_{comp}+C_{para}+C_{equ}+C_{inst}+\Delta C_{WTF};1\ \mathrm{d.c.}=10^{-4},\quad D=qS_{ref}C_D,\quad L/D=C_L/C_D`,'查图 1 → 2 → 3。各印迹单独查摩擦，扣一次。此处 e 是效率。TD3 明示所选翼形状系数。','Use charts 1 → 2 → 3. Look up footprints separately and subtract once. Here e is efficiency. State the chosen wing factor.','D8:9','T3:4']
- ]]
+const aeroColumns=[
+String.raw`01|Pressure → loading → lift|压力·载荷|T1:2 S1:1 TH:1 TH:2 TH:3 C1:11 C2:6 C2:7 C2:11 C2:12
+!Thin airfoil · 2D, steady, attached, inviscid, incompressible
+Small camber, thickness & angles. §\xi=x/c,\ \eta=z_c/c,\ U=V_\infty=V_0§.
+~*Notation* §c_l§ {剖面|section} · §C_L=C_z§ {整翼|wing} · 2D {亦用|also} §C_L,C_m,k_p§.
+*Pressure coefficient* §q=\rho U^2/2,\ C_p=(p-p_\infty)/q§
+§C_p=1-(V/U)^2\simeq-2u,\quad u=V/U-1§  [incomp.]
+*Plot* §-C_p§ → high curve → low p. {上下曲线间面积给升力|Gap area gives lift.}
+*Vortex sheet* §\gamma=(V_u-V_l)/U§  {上减下|upper − lower}
+§\Delta C_p=C_{p,l}-C_{p,u}=2\gamma§  {压差反过来|lower − upper}
+*Circulation* §\Gamma=Uc\int_0^1\gamma\,d\xi§ · §L'=\rho U\Gamma=q c\,c_l§
+~§\Gamma=\oint\mathbf V\cdot d\boldsymbol\ell§ {顺时针正升力|CW+ for lift}.
+=§c_l=\int_0^1\Delta C_p\,d\xi=2\int_0^1\gamma\,d\xi=2\Gamma/(Uc)§
+@load
+§\gamma=\gamma_0§ for §0\le\xi\le a§, then §\gamma=\gamma_0(1-\xi)/(1-a)§.
+*Prescribed loading*  {分段积分|split at a}  §c_{l,a}=2\gamma_0[a+(1-a)/2]§
+=§\gamma_0=c_{l,a}/(1+a),\quad c_{m,LE,a}=-\gamma_0(1+a+a^2)/3§
+~Kutta → equal TE pressures (a < 1). Flat plate §\gamma=2\alpha\sqrt{(1-\xi)/\xi}§.
+
+02|Pitching moment & centre of pressure|矩·压心|T1:2 S1:1 S1:2 C2:23 C2:24 C2:25 TH:4
+*About LE* §c_{m,LE}=-2\int_0^1 \xi\gamma\,d\xi=M'_{LE}/(qc^2)§
+Split §\int_0^1\xi\gamma/\gamma_0\,d\xi=a^2/2+[\xi^2/2-\xi^3/3]_a^1/(1-a)§.
+*Shift aft* §c_m(x)=c_{m,LE}+(x/c)c_l§   {抬头为正|nose-up +}
+=§c_{m0}=c_{m,c/4}=c_{m,LE}+c_l/4,\quad x_{ac}/c=1/4§
+=§x_{cp}/c=-c_{m,LE}/c_l=1/4-c_{m0}/c_l\quad(c_l\ne0)§
+*Centroid* §x_{cp}/c=\int_0^1\xi\Delta C_p\,d\xi\,/\,\int_0^1\Delta C_p\,d\xi§
+~*Tabulated* §\int f\,d\xi\simeq\sum_j(f_j+f_{j+1})\Delta\xi_j/2§  {两积分分开|both integrals}
+!AC → constant moment. CP → zero moment. {零升时无压心|No CP at zero lift.}
+§c_l>0,\ c_{m0}<0§ → nose-down, CP aft of quarter-chord.
+~*Check* §c_l>0,\ c_{m0}=0\Rightarrow x_{cp}/c=1/4§. {负升力时重判|Recheck at negative lift.}
+~*Moment arm* {力臂|offset} · *aft / forward* {后 / 前|toward TE / LE} · *trim* {配平|balance}
+~*AC* aerodynamic centre {气动中心|at ¼ chord} · *CP* centre of pressure {压心|resultant}
+
+03|Inverse design → camber & incidence|反设计|T1:3 S1:2 C2:4 C2:5 C2:9 C2:15 C2:18 C2:19 C2:20 C2:21
+*Given loading → find mean line* {给载荷求中弧线|use both endpoints}.
+*Tangency* §\eta'=\alpha_a+w,\ w=-\frac{1}{2\pi}\mathrm{PV}\int_0^1\frac{\gamma(s)}{\xi-s}\,ds§
+§w=-\gamma_0 I/(2\pi),\quad B'=-I,\quad \eta(0)=\eta(1)=0§
+~{用|Use} §\ln|t|§ {和|and} §\lim_{t\to0}t\ln|t|=0§. {用自然对数|Use natural logs.}
+~§I=1+\ln\xi+[(\xi-1)\ln|\xi-1|-(\xi-a)\ln|\xi-a|]/(1-a)§
+~§H(t)=t^2(\ln|t|-1/2)/2,\quad H(0)=0,\quad H'=t\ln|t|§
+§B(\xi)=-\xi\ln\xi+[H(\xi-a)-H(\xi-1)]/(1-a)§
+*Endpoints* §B_0=[1+a^2(\ln(a^2)-1)]/[4(1-a)]§
+§B_1=(1-a)[\ln((1-a)^2)-1]/4,\quad 0\le a<1§
+=§\alpha_a=\gamma_0(B_0-B_1)/(2\pi),\quad\alpha_0=\alpha_a-c_{l,a}/(2\pi)§
+§\eta(\xi)=\gamma_0[B(\xi)-(1-\xi)B_0-\xi B_1]/(2\pi)§
+*Adaptation* {适应|design} → no LE singularity. *Zero lift* → §c_l=0§.
+=§c_l=2\pi(\alpha-\alpha_0)=c_{l,a}+2\pi(\alpha-\alpha_a)§
+*At target lift* §\alpha=\alpha_0+c_l/(2\pi)§. {再与适应迎角比较|Compare with design.}
+Off-design → {总升力仍线性，载荷已变|linear lift, different loading}. §2\pi/\mathrm{rad}=0.10966/^\circ§
+
+04|Camber slope given → Fourier|给中弧线|TH:2 TH:3 TH:4 C3:9 C3:10 C3:11 C3:21
+§\xi=(1-\cos\theta)/2,\ d\xi=\tfrac12\sin\theta\,d\theta,\ h=\eta'(\xi)§
+§A_0=\alpha-\frac1\pi\int_0^\pi h\,d\theta,\quad A_n=\frac2\pi\int_0^\pi h\cos(n\theta)\,d\theta§
+§\gamma=2[A_0\cot(\theta/2)+\sum_{n\ge1} A_n\sin(n\theta)]§
+=§c_l=2\pi(A_0+A_1/2),\quad c_{m0}=\pi(A_2-A_1)/4§
+§A_0=0\Leftrightarrow\alpha_a=\frac1\pi\int_0^\pi h\,d\theta,\ c_{l,a}=\pi A_1,\ \alpha_0=\frac1\pi\int_0^\pi h(1-\cos\theta)d\theta§
+~*Symmetric* §h=0\Rightarrow\alpha_0=\alpha_a=c_{m0}=0,\ c_l=2\pi\alpha§.
+!LE suction peak → adverse pressure gradient → separation.
+~TH §\gamma_{\rm dim}=U\gamma,\ \xi\in[0,c]§ {有量纲|dim.} ≠ C2 §\xi=x/c§ · §A_n\ne A§.
+~*PV* principal value · *chord* {弦|c} · *camber* {弯度|mean line}
+~*LE / TE* leading / trailing edge · *incidence* {迎角|angle of attack}
+~*Deduce* {承接前式|use prior result} · *show that* {给推导|derive} · *evaluate* {代数值|compute}
+~*Sketch* {标轴、端点、峰值|axes, endpoints, peak} · *justify* {用式和判据说明|equation + criterion}`,
+String.raw`05|Trailing-edge flap → increments|襟翼增量|T1:4 T1:5 S1:3 S1:4 C3:7 C3:11 C3:13 C3:14 C3:16 C3:19 C3:22 C1:17
+*Depth* §p=c_f/c,\ \xi_h=1-p,\ \cos\psi=2p-1§
+§\psi=\arccos(2p-1),\ \sin\psi=2\sqrt{p(1-p)}§  {下偏|down} §\delta_B>0§
+@flap
+*Effectiveness* §\partial c_l/\partial\delta_B=2(\pi-\psi+\sin\psi)§ per rad.
+*Derive* §\Delta h=-\delta_B§ for §\psi\le\theta\le\pi§, zero ahead of hinge.
+§\Delta A_0=\delta_B(1-\psi/\pi),\quad\Delta A_n=2\delta_B\sin(n\psi)/(n\pi)§
+*Fixed incidence* {同迎角|same α} → §\Delta c_l=2\pi(\Delta A_0+\Delta A_1/2)§
+=§\Delta c_l=2\delta_B(\pi-\psi+\sin\psi),\quad\Delta\alpha_0=-\Delta c_l/(2\pi)§
+*New adaptation* {各自适应点|both at design} → §A_{0,f}=0§
+=§\Delta\alpha_a=-\delta_B(1-\psi/\pi),\qquad\Delta c_{l,a}=2\delta_B\sin\psi§
+*Moment penalty* §\Delta c_{m0}=-(\delta_B/2)\sin\psi(1-\cos\psi)§
+~§\Delta A_1=2\delta_B\sin\psi/\pi,\quad\Delta A_2=\Delta A_1\cos\psi§ → §\Delta c_{m0}§.
+!§X_f=X_{\rm clean}+\Delta X§ for §\alpha_0,\alpha_a,c_{l,a},c_{m0}§. {逐列加回|Add once.}
+*Two ways* §c_{l,f}(\alpha)=2\pi(\alpha-\alpha_{0,f})=c_{l,c}(\alpha)+\Delta c_l§
+Check §\Delta c_{l,a}=\Delta c_l+2\pi\Delta\alpha_a§. {绝对差|Residual} §|\Delta c_l+2\pi\Delta\alpha_0|§.
+*Explain* Lift rises, but a larger nose-up trim moment is needed.
+*Limits* ① separation / stall ② large angles break linearisation.
+~*Hinge* {铰链|pivot} · *deflection* {偏角|flap angle} · *clean* {未放襟翼|flap retracted}
+~*Slat* {前缘缝翼，延迟分离|LE · delays separation} · *flap* {后缘增弯|TE · increases camber}
+
+06|Numerical check · TD1 only|仅供验算|T1:1 S1:1 S1:2 S1:3 S1:4
+~§8^\circ=0.13963§ rad · §\psi=2\pi/3§ · §\sin\psi=.8660§ · §\cos\psi=-.5§
+§a=.5,\ c_{l,a}=.24\Rightarrow\gamma_0=.16,\ B_0-B_1=.5§
+§c_{m,LE,a}=-.09333,\ x_{cp}/c=.3889,\ p=.25,\ \psi=120^\circ§
+%TD1|§\alpha_0§ °|§\alpha_a§ °|§c_{l,a}§|§c_{m0}§|§c_l(2^\circ)§
+%clean|−1.46|+.73|.240|−.0333|.3793
+%Δ (δ=8°)|−4.87|−2.67|+.242|−.0907|+.5343
+%flapped|−6.33|−1.94|.482|−.1240|.9136
+
+07|Trapezoidal planform → MAC|梯形翼|T2:1 C4:17 C4:18 C4:19 C5:14 C6:19 C1:15
+*Aspect ratio* §\lambda=b^2/S§   *taper* §e=c_t/c_0§    §b=\sqrt{\lambda S}§
+§S=bc_0(1+e)/2,\quad c_0=2S/[b(1+e)],\quad c_t=ec_0§
+~*Span* §b§ {全翼展|tip to tip} · *semi-span* §b/2§ · *root / tip* {根 / 梢|inboard / outboard}
+*Root → tip* §r=2|y|/b,\ k=1-e,\ c(r)=c_0(1-kr)§
+*Mean aerodynamic chord* §\bar c=\frac2S\int_0^{b/2}c^2(y)\,dy§
+§\bar c=\frac{bc_0^2}S\int_0^1(1-kr)^2dr=\frac{bc_0^2}S(1-k+k^2/3)§
+=§\bar c=\frac{2c_0(1+e+e^2)}{3(1+e)},\quad \bar c\ge S/b§   {等号为矩形|equal if rectangular}
+*MAC station* §r_{\bar c}=\int_0^1 rc\,dr/\int_0^1 c\,dr=\frac{1+2e}{3(1+e)}§ → §.429§ at §e=.4§
+~Fixed §S,b§ · §d\bar c/de=4S(e-1)/[3b(1+e)^3]§. Max at §e=0§ {三角翼|delta}.
+~*Twist* {扭转|vary local incidence} → tune span load toward elliptic, align isobars.
+~§S=200,\lambda=9,e=.4§ → §b,c_0,c_t,\bar c=42.43,6.734,2.694,5.003§ m
+
+08|Cruise → Göthert equivalent wing|平飞·变换|T2:2 C4:22 C4:25 C4:27 C4:28 C4:29 C4:30 C4:31 C5:10 C5:15 C1:16
+*Steady level* §L=W=m_{\rm ac}g,\ T_{\rm thrust}=D,\quad g=9.81§
+*Steady climb* §L=W\cos\gamma_f,\quad T_{\rm thrust}=D+W\sin\gamma_f§
+§U=M_0\sqrt{\kappa RT},\quad q=\rho U^2/2=\kappa p_\infty M_0^2/2§
+=§C_z=C_L=W/(qS),\quad \kappa=1.4,\ R=287,\ T[\mathrm K]§
+~Fixed W, S, altitude → §C_z\propto1/M_0^2§.  §C_{z,2}/C_{z,1}=(M_1/M_2)^2§.
+*Small perturbation* §m=\sqrt{1-M_0^2},\quad 0<M_0<1§
+§m^2\phi_{xx}+\phi_{yy}+\phi_{zz}=0,\quad\nabla\phi\to0§   far field
+*Fix chord* §(x_i,y_i,z_i)=(x,my,mz)\Rightarrow\nabla_i^2\phi_i=0§
+~§\partial_y=m\partial_{y_i},\ \partial_z=m\partial_{z_i}§ → {三项同乘|all terms carry} §m^2§.
+*Contact* §\phi_z=Uf_x§ at §z=0§.  §f_i=mf\Rightarrow\phi_i=m^2\phi§
+§C_p\simeq-2\phi_x/U§ → §C_{p,i}=m^2C_p,\quad C_{z,i}=m^2C_z§
+%real ÷ equiv.|§C_p,C_z,C_m§|§\alpha,b,S,\lambda,t§|§c,\bar c§
+%Göthert|§1/m^2§|§1/m§|1
+%at §M_0=.75§|2.286|1.512|1
+~TD2 §S_i=132.29\,\mathrm{m^2},\ \lambda_i=5.953,\ b_i=28.06\,\mathrm m§ · AC/MAC inv.
+~§r_i=r,\ c_i(r)=c(r)§ [m] (C5:14). {若无量纲化除|Non-dim: ÷} §b/2§ or §b_i/2§.
+!§C_z§ {整翼进阻力|real → drag} · §C_{z,i}§ {等效翼进展向|equivalent → span} · §c_{l,i}§ {剖面|local}.`,
+String.raw`09|Lifting line → circulation|升力线|T2:3 C5:10 C5:11 C5:12 C5:13 C5:15 C5:16 C5:18 C5:20 C5:21
+*Section* §L'=\rho U\Gamma,\ c_l=2\Gamma/(Uc)=a_0(\alpha-\alpha_0-\alpha_{\rm ind})§
+*Downwash* §w(y)=-\frac1{4\pi}\mathrm{PV}\int_{-b/2}^{b/2}\frac{\Gamma'(s)}{y-s}\,ds,\quad\alpha_{\rm ind}=-w/U§
+*Elliptic* §\Gamma=\Gamma_0\sqrt{1-r^2},\ \alpha_{\rm ind}=C_L/(\pi\lambda),\ C_{Di}=C_L^2/(\pi\lambda)§
+~§\Gamma_0§ {翼根环量|root} · §\alpha_{\rm eff}=\alpha-\alpha_{\rm ind}§ · real §\alpha_{\rm ind}=\alpha_{\rm ind,i}/m§.
+!Uniform downwash → minimum induced drag at fixed L, b, q.
+*Lift slope* [rad⁻¹] §a_{\rm inc}=a_0/[1+a_0/(\pi\lambda)],\ a_G=a_0/[m+a_0/(\pi\lambda)]§
+§a_0=2\pi\Rightarrow a_G=\frac{2\pi\lambda}{m\lambda+2},\ a_{PG}=\frac{2\pi\lambda}{m(\lambda+2)},\ \epsilon=\frac{a_{PG}}{a_G}-1§
+~*Compare* §\epsilon=(m\lambda+2)/[m(\lambda+2)]-1§.  §M_0\to0\Rightarrow\epsilon\to0§.
+~*Error given* §m=2/[2+\epsilon(\lambda+2)],\ M_0=\sqrt{1-m^2}§.  15% → .15.
+~*Prandtl–Glauert* same geometry · §(C_p,C_z)=(C_p,C_z)_{\rm inc}/m§. {斜率偏高|Slope too high.}
+~Untwisted §\alpha_{L=0}=\alpha_0,\ \alpha_{\rm req}=\alpha_0+C_L/a_G§ [rad]. {定|Fixed} §C_L§: PG {危险|uncons.}.
+~*Stall margin* {定|Fixed} §\alpha§: PG {高估升力偏保守|overpredicts lift (cons.)}. §\alpha_{\rm stall}§ {未知|unknown}.
+
+10|Critical section → differentiate|展向峰值|T2:2 T2:3 C5:20 C5:22 C5:23 C5:25 C6:5
+§r=2|y_i|/b_i,\ k=1-e,\quad \int_{-1}^1\sqrt{1-s^2}\,ds=\pi/2§
+§L_i=\rho U\!\int\Gamma\,dy_i=\rho U\Gamma_0\pi b_i/4=qS_i C_{z,i}§
+§\Gamma_0=2US_i C_{z,i}/(\pi b_i),\quad F=2(1+e)C_{z,i}/\pi§
+=§c_{l,i}=2\Gamma/(Uc_i)=F\sqrt{1-r^2}/(1-kr)§
+§dc_{l,i}/dr=F(k-r)/[(1-kr)^2\sqrt{1-r^2}]§
+=§r_*=k,\quad c_{l,i}(0)=F,\quad c_{l,i,\max}=F/\sqrt{1-k^2},\quad c_{l,i}(1)=0§
+@peak
+§0<e\le1,\ C_{z,i}>0§. §e=1§ → peak at root. {尖三角翼除外|Exclude e=0.}
+~§e=0\Rightarrow c_{l,i}=F\sqrt{(1+r)/(1-r)}§ → {翼尖奇异|singular at tip} as §r\to1^-§.
+~*Why outboard?* For §0<e<1§, chord drops faster than Γ near root.
+!First stall? Compare local cₗ with its section limit.
+~TD2 §C_z=.2978\to C_{z,i}=.1303§ → root .1161, peak .1451 at §r=.6§.
+
+11|NACA 6-series → fit the bucket|低阻区|T2:3 T2:4 C6:8 C6:9 C6:10 C6:11 C6:12 C6:19
+*Decode* §65_1\text{-}108§ → 6 series · 5 minimum pressure at §.5c§¹
+§{}_1§ half-width §h=.1§ · 1 design §c_{l,a}=.1§ · 08 thickness §t/c=.08§
+*All sections* §[l_{\min},l_{\max}]\subseteq[c_{l,a}-h,c_{l,a}+h],\ l=c_{l,i}§
+=§l_{\max}-h\le c_{l,a}\le l_{\min}+h§   {区间空则无解|empty → infeasible}
+~*Feasible* if §l_{\max}-l_{\min}\le2h§. {再挑可编码的十分位|Then select a coded tenth.}
+§[0,.1451]\to[.0451,.10]\to.10§ → 108. {别漏翼尖|Include tip.}
+~008 misses peak. 208 misses tip. {下标定半宽，横杠后首位定中心|Subscript sets width.}
+~*No fit?* change twist or family. {低阻区|Low-drag bucket} → {层流保持更久|later transition}.
+*Uniform load* §a=1\Rightarrow\alpha_a=0,\ \gamma_0=c_{l,a}/2,\ u_{pa}=\pm c_{l,a}/4§
+§A=1+u_p+u_{pa}+u_\alpha§  thickness + design + incidence
+At §c_{l,i}=c_{l,a}§, §u_\alpha=0§. TD2 peak (.1451): small §u_\alpha\ne0§, §u_p§ sets peak.
+~*Supervelocity* {超速|speed excess} §u=\Delta V/U§. {非适应点峰位可变|Peak may move off design.}
+~¹ {对称基型零升|Symmetric base at zero lift}. C6 {估计速度峰|speed peak estimate} §\xi\simeq.45§.
+
+12|Oblique flow → admissible sweep|后掠判据|T2:4 C6:13 C6:14 C6:15 C6:16 C6:17 C6:18 C6:19 C1:8 C1:12 C1:13
+*Infinite wing* §\varphi_i§ equivalent sweep, §\tan\Phi=m\tan\varphi_i§ real.
+§V_t=U\sin\varphi_i,\ V_n=AU\cos\varphi_i§ · real §M_n=M_0\cos\Phi§
+~§A=V_n/(U\cos\varphi_i)§. {沿前缘速度不变|Along-edge component is unchanged.}
+§C_{p,i}=1-(V_n^2+V_t^2)/U^2=(1-A^2)\cos^2\varphi_i§
+=§C_{p,\min}=(1-A_{\max}^2)\cos^2\varphi_i/m^2>C_{p,cr}§  {严格|strict}
+§C_{p,cr}=\frac{2}{1.4M_0^2}\{[(1+0.2M_0^2)/1.2]^{3.5}-1\}§
+~§M_0=.75\Rightarrow C_{p,cr}=-.5912§. {后掠增大，最小压强系数趋零|Sweep ↑ → minimum approaches 0.}
+@sweep
+~*Local Mach* §M=V/\sqrt{\kappa RT_{\rm local}}§. {逆求|Inv.} §C_{p,\min}(M_{cr})=C_{p,cr}(M_{cr})§.
+*Boundary* §J=-m^2 C_{p,cr}/(A_{\max}^2-1)§ for fixed §A_{\max}>1§
+§\cos^2\varphi_i<J§: §J>1\Rightarrow0^\circ§; else §\varphi_i>\arccos\sqrt J,\ \Phi=\arctan(m\tan\varphi_i)§.
+!Equality → local M = 1. Lower bound only. {缺峰值不报角度|Need peak A.}
+~*Lifting surface vs line* 0° slightly lower. 25° root ↓ outer ↑.
+~Sweep ↓ §M_n§ & §C_{z\alpha}§, shifts load out (tip stall) & adds weight.
+~*Critical Mach* first sonic point · *divergence* §dC_D/dM=.1§.
+~C1 at fixed §C_L§ · §t/c\uparrow\Rightarrow M_{\rm div}\downarrow§. {课件估计|Estimate} §dM_{\rm div}/d(t/c)\simeq-1§.`,
+String.raw`13|Skin friction → flat plate|摩擦·查图|T3:1 T3:2 T3:3 T3:5 T3:7 D8:8 D8:9
+*Zero-lift drag* {逐件列|per part} §L\to Re_L\to C_f\to C_{D,\rm FPP}\to K_f§.
+*Fig. 1* Mach × pressure altitude [ft] → §R'=U/\nu§ {单位雷诺数|per metre}
+§R'=\rho U/\mu,\quad Re_L=R'L§. TD3 §.78,\ 31000§ ft → §7.06\times10^6\,\mathrm m^{-1}§
+~*Kinematic* §\nu=\mu/\rho§ [m²/s] · *dynamic* §\mu§ [Pa·s] · §1\,\rm ft=0.3048\,m§
+*Length* centreline → nose distance D. Lateral → own length L.
+*Fig. 2* §Re_L/10^6§ (log x) → mean §C_F§. {仅作粗估，以原图为准|Rough check; read Fig. 2}
+%§Re/10^6§|10|20|30|50|100|200|500|1000
+%§10^3 C_f§|2.91|2.63|2.48|2.29|2.09|1.90|1.70|1.60
+~§C_f\simeq C_1+(C_2-C_1)\ln(Re/Re_1)/\ln(Re_2/Re_1)§
+=§C_{D,\rm FPP}=C_f S_{\rm wet}/S_{\rm ref},\quad d_j=10^4 C_{f,j} S_j/S_{\rm ref}§
+!*Drag count* §1\ \mathrm{d.c.}=10^{-4}§. §X=10^3 C_f\Rightarrow d_j=10XS_j/S_{\rm ref}§.
+~TD3 · wing §L=4.2§ m → §Re/10^6=29.65\to C_f=.00250§.
+~*Wetted area* {湿表面积|surface in contact} · *reference area* {参考面积|wing area} · *form factor* {形状系数|Kf}
+~*Example* flap fairing §17.7\times.00252\times10^4/122=3.66§ d.c.
+
+14|Footprints → zero-lift build-up|扣印迹|T3:1 T3:2 T3:3 D8:8 D8:9 D8:12
+*Footprint / cut-out* {被遮面积|overlap} → its own L, Re, §C_f§. {只扣一次|Deduct once.}
+=§10^4 C_{D0}=\sum_j K_{f,j}(d_j-\sum_{h\in j}d_h)§  {印迹取正值|positive footprints}
+*Host* {从谁扣|subtract from} → {遮挡物|covering part}  [TD3 · §K_f§]
+%fuselage 1.1|gear fairing + H & V tails
+%gear fairing 1|wing · §D=15.8§ m vs 16.3 m
+%wing 1.55|pylons + flap fairings
+%nacelles 1.1|pylons / masts
+%H,V tails 1.2 · pylon 1.4|flap fairings 1 · (no cuts)
+~*Fuselage* {机身|body} · *nacelle* {发动机短舱|engine pod} · *fairing* {整流罩|casing} · *pylon* {吊架|mast}
+~*H tail* stabilizer {平尾|horizontal} · *V tail* fin {垂尾|vertical} · *gear* {起落架|landing gear}
+!{面积已含对称。别先减面积。|Symmetry included. Subtract drag, not area.}
+~TD3 row 8 · 1.3 → 3.66. Footprint f · L = 2.5 m, d ≈ .97.
+~*Form drag* §\Delta C_D=(K_f-1)C_{\rm FPP,net}§   {同一部件|per component}.
+~*Wing* §1.55(41.0-.39-.97)\simeq61.4§ d.c. {同部件一并乘|apply factor last}.
+~Check only §C_{D0}\sim .003 S_{\rm wet}/S_{\rm ref}§ {统计量级|statistical estimate}.
+
+15|Induced → total cruise drag|诱导·总阻力|T3:1 T3:3 T3:4 T3:6 D8:5 D8:6 D8:9
+*Fig. 3* x = taper §e=c_t/c_0§. {按展弦比插值|Interpolate in} §\lambda§ → §1+\sigma=1/e_o§.
+§e_o§ Oswald efficiency. TD3 §e=.30,\lambda=9.5\Rightarrow 1/e_o\simeq1.024§–1.025
+~§R=1/e_o,\ R_{9.5}=R_8+.75(R_{10}-R_8)§. {图上直接读倒数|Read reciprocal directly.}
+=§C_{Di}=(1+\sigma)C_L^2/(\pi\lambda)=C_L^2/(\pi\lambda e_o)§
+§C_L=.5\Rightarrow .00859=85.9§ d.c.  *Wing-tip fences* §-6§ d.c. {题解给|given in key}
+~*If geometry given* §\Delta C_{Di}=K_w C_{Di,\rm basic}§  {经验式|D8 fit}
+~§K_w=-0.1\lambda_{\rm winglets}/\lambda_{\rm wing}-.0226§. {与已给减阻量二选一|Do not add twice.}
+=§C_D=C_{D0}+C_{Di}+C_{\rm comp}+C_{\rm para}+C_{\rm equ}+C_{\rm inst}+\Delta C_{\rm WTF}§
+~*Force* pressure+friction | *Physics* viscous(fric+form)+induced+wave
+~*Extra* comp+para+trim+inst: +29.5 d.c. (TD3). {勿混框架|Do not mix frameworks.}
+%basis|wing §K_f§|§10^4C_{D0}§|§10^4C_D§
+%printed key|1.50|161.2|276.6
+%statement¹|1.55|≈163.37|≈278.73
+~¹ {改第8行及 f，余沿用参考系数|fix 8 and f, keep other readings}, §1/e_o=1.025§. {勿混用|State basis.}
+
+16|Polar → performance & checks|极曲线|D8:2 D8:3 D8:4 D8:5 D8:6 D8:10 D8:11 C1:8 C1:9 C1:18
+§D=qS_{\rm ref}C_D,\quad L/D=C_L/C_D=C_z/C_x§  {升阻比|glide ratio}
+@polar
+*Parabolic polar* §C_D=C_{D0}+KC_L^2,\quad K=1/(\pi\lambda e_o)§
+§(L/D)_{\max}§ at §C_{Di}=C_{D0},\ C_L=\sqrt{C_{D0}/K},\ C_D=2C_{D0}§
+*Shifted fit* §C_D=C_{D,\min}+K(C_L-C_{L,\min D})^2+C_{\rm comp}+C_{\rm bal}§
+~{两模型选一，勿再加诱导阻力|Choose one model. Count induced drag once.} §C_{D,\min}\ne C_{D0}§ {一般|in general}.
+~*Origin tangent* → max L/D. §(L/D)_{\max}=1/(2\sqrt{KC_{D0}})§¹
+~¹ {未平移抛物线|Unshifted polar}. §V_{\rm stall}=\sqrt{2W/(\rho S C_{L,\max})}§  level.
+~*Transonic* §M_D§: §dC_D/dM=.1§ or §C_{D,c}=20§ d.c.; §\varphi\uparrow\Rightarrow M_D\uparrow,\ t/c\uparrow\Rightarrow M_D\downarrow§.
+~*Induced at fixed lift* §D_i=L^2/(\pi e_o q b^2)§. {定密度时|Fixed density} §D_i\propto U^{-2}§ (fixed §b,e_o§).
+~Glide §x/h=L/D§. §R_t=(\mathrm{Pay}/mg)(C_z/C_x)(Tx/\mathrm{fuel})§ (D8:4).
+~Fixed W, q, S → §\lambda\uparrow§ lowers induced drag. *Stall* → §C_{L,\max}§.
+!{检查|Check} §C_L§ {实翼|real} · §S_{\rm ref}§ {全翼|full} · §C_D§ {无量纲|dimensionless} · §D§ [N] · {最后舍入|round last}.`
+]
+function aeroSketch(which){
+ const path=(d,style='')=>'<path class="'+style+'" d="'+d+'"/>'
+ const dot=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="2.1"/>'
+ const t=(x,y,text)=>'<text x="'+x+'" y="'+y+'">'+text+'</text>'
+ const ax=(x,y)=>path('M'+x+' 4V'+y+'h138','ax')
+ const curve=(fn,n)=>Array.from({length:n+1},(_,j)=>(j?'L':'M')+fn(j/n).map(x=>x.toFixed(2)).join(' ')).join('')
+ let a=''
+ if(which==='load'){
+  a=ax(15,43)+path('M15 16H72L151 43')+path('M72 16V43','dash')+dot(72,16)+t(2,10,'γ')+t(20,12,'γ₀')+t(67,54,'a')+t(12,54,'0')+t(146,54,'1')+t(157,42,'ξ')+t(74,11,'γ₀(1−ξ)/(1−a)')
+   +path('M186 34H345M226 30V39','ax')+path('M251 34V5m-4 6 4-6 4 6')+dot(251,34)+dot(226,34)+t(181,46,'LE')+t(211,46,'AC ¼')+t(243,46,'CP')+t(334,46,'TE')+t(257,12,'L′ > 0')+t(279,26,'cₘ₀ < 0')
+   +path('M235 21Q216 9 206 28M211.5 24L206 28L206 21.3','dash')
+ }else if(which==='flap'){
+  a=path('M8 20H160','dash')+path('M8 20H112L158 43M138 20Q138 26 135 32')+dot(112,20)+t(96,14,'hinge')+t(5,15,'LE')+t(142,35,'δ')+t(45,33,'1 − p')+t(132,13,'p')+t(97,50,'TE down')
+   +path('M185 44H342M250 53V4','ax')+path('M200 44L278 5')+path('M230 44L308 5','dash')+t(183,12,'flapped')+t(301,19,'clean')+t(253,9,'cₗ')+t(341,52,'α')+t(190,54,'α₀,f')+t(222,54,'α₀,c')+path('M274 7V22m-3-10 3-5 3 5m-3 10-3-5m3 5 3-5','ax')+t(279,34,'Δcₗ at fixed α')
+ }else if(which==='peak'){
+  a=ax(15,43)+path(curve(s=>[15+133*s,43-24*Math.sqrt(1-s*s)/(1-.6*s)],140))+dot(95,13)+path('M95 13V43','dash')+t(1,11,'cₗ')+t(17,15,'F')+t(85,10,'max')+t(9,54,'0')+t(82,54,'1 − e')+t(144,54,'1')+t(157,42,'r')
+   +ax(195,43)+path('M196 8Q208 10 217 30Q220 35 230 35H276Q286 35 290 28Q299 10 313 8')+path('M217 13V43M290 13V43','dash')+t(179,10,'c<tspan dy="2.5" font-size="8">d</tspan>')+t(226,12,'bucket')+t(244,25,'cₗ,ₐ')+t(197,54,'cₗ,ₐ−h')+t(275,54,'cₗ,ₐ+h')+t(329,53,'cₗ')
+ }else if(which==='sweep'){
+  a=path('M15 50V8H150','ax')+path(curve(s=>[15+132*s,8+14*Math.cos(s*Math.PI/2)**2],64),'ax')+path(curve(s=>[15+132*s,8+40*Math.cos(s*Math.PI/2)**2],64))+path('M15 29H152M78 29V45','dash')+dot(78,29)+t(0,27,'Cₚ')+t(24,18,'Cₚ,i')+t(17,37,'Cₚ,min')+t(66,55,'sonic')+t(102,40,'Cₚ,cr')+t(149,17,'φᵢ')+t(108,24,'OK →')+t(3,10,'0')+t(18,55,'fail')
+   +ax(195,43)+path('M195 11C250 11 322 20 330 43')+path('M195 14C268 14 322 14 330 43','dash')+t(173,10,'c/cₘ')+t(336,43,'r')+t(200,31,'— line')
+   +t(200,41,'- - surf')+t(284,10,'25°')+t(188,54,'root')+t(318,54,'tip')
+ }else if(which==='polar'){
+  a=ax(15,46)+path(curve(s=>[15+26+100*s*s,46-41*s],60))+path('M15 46L119 4M67 25V46','dash')+dot(67,25)+t(0,11,'Cʟ')+t(153,47,'Cᴅ')+t(30,55,'Cᴅ₀')+t(18,12,'max L/D')+t(76,40,'tangent')
+   +ax(195,46)+path('M195 40C280 40 298 39 307 5')+path('M263 39V46M292 32V46','dash')+t(174,11,'Cᴅ')+t(215,14,'drag rise')+t(328,55,'M')+t(248,55,'Mcr')+t(283,55,'Mdiv')+t(205,32,'fixed Cʟ')
+ }
+ return '<svg class="a4-plot" viewBox="0 0 350 57" role="img" aria-label="'+({load:'Loading and moment',flap:'Flap and lift curves',peak:'Peak section and low-drag bucket',sweep:'Sonic threshold and swept wing loading',polar:'Parabolic polar and drag rise'})[which]+'">'+a+'</svg>'
+}
+function sheetInline(s){
+ return s.split('§').map((v,i)=>i%2?renderTeXString(v,false):esc(v.replace(/\{([^{}|]*)\|([^{}]*)\}/g,(_,z,e)=>S.lang===1?e:z)).replace(/\*([^*]+)\*/g,'<strong>$1</strong>')).join('')
+}
+function sheetBlock(src,printing){
+ const [head,...rows]=src.split('\n'),[num,title,cn,where]=head.split('|'),keys=where.split(' ')
+ let table=false,html=''
+ for(const row of rows){
+  if(row.startsWith('%')){
+   if(!table)html+='<table class="a4-tab"><tbody>'
+   table=true
+   html+='<tr>'+row.slice(1).split('|').map(v=>'<td>'+sheetInline(v)+'</td>').join('')+'</tr>'
+  }else{
+   if(table){html+='</tbody></table>';table=false}
+   const c=row[0],cls={'!':'alert','=':'key','~':'sub'}[c]
+   html+=c==='@'?aeroSketch(row.slice(1)):'<div class="a4-line'+(cls?' is-'+cls:'')+'">'+sheetInline(cls?row.slice(1):row)+'</div>'
+  }
+ }
+ if(table)html+='</tbody></table>'
+ return '<div class="a4-unit" data-unit="'+num+'"><div class="a4-sec"><b>'+num+'</b><strong>'+esc(title)+'</strong><span>'+(S.lang===1?'':esc(cn))+'</span></div>'+html+(printing?'':'<div class="a4-extra">'+refs(keys)+check('check','a4u'+num,L('已手抄并验算','Copied and checked'))+'</div>')+'</div>'
+}
 function sheets(printing=false){
- return guide.map((side,i)=>'<section class="side"><div class="bar"><h2>A4 / '+(i?'B':'A')+'　'+(i?L('三维与阻力','3D & drag'):L('二维与几何','2D & geometry'))+'</h2><small>'+L('姓名','Name')+' ___________________</small></div><div class="warn">'+L('仅供练习手抄 · 打印或复印件不得带入考场','Transcription practice only · No printouts or photocopies in the exam')+'</div>'+side.map(([a,b,f,c,d,r,t],j)=>'<section class="box card definition"><div class="bar"><b>'+L(a,b)+'</b>'+(printing?'<small>'+r+' / '+t+'</small>':refs([r,t]))+'</div>'+f.split(';').map(s=>'<div class="formula f">'+renderTeXString(s,true)+'</div>').join('')+'<p>'+L(c,d)+'</p>'+(printing?'':check('check','copy'+i+j,L('已手抄并复算','Copied and checked')))+'</section>').join('')+'</section>').join('')
+ return [0,1].map(side=>{
+  const headline=side?'3D / Span, sweep & drag':'2D / Section, flap & wing'
+  const tag=side?'09–12  SECTION → SWEEP     /     13–16  DRAG → L/D':'01–04  SECTION    /    05–08  FLAP → WING'
+  return '<section class="a4-page" data-side="'+side+'"><div class="a4-heading"><b>'+(side?'B':'A')+'</b><strong>'+headline+'</strong><span>'+tag+'</span><span class="a4-name">NAME ____________________</span></div><div class="a4-cols">'+aeroColumns.slice(side*2,side*2+2).map((col,k)=>'<div class="a4-col" data-col="'+(2*side+k)+'">'+col.trim().split('\n\n').map(src=>sheetBlock(src,printing)).join('')+'</div>').join('')+'</div><div class="a4-foot"><span>'+(side?'GIVEN → MODEL → SUBSTITUTE → UNITS → CHECK':'RAD = DEG × π / 180     ·     ln = natural log     ·     SI units')+'</span><span>'+(S.lang===1?'ONE NAMED, HANDWRITTEN A4 · BOTH SIDES · NO COPIES':'只带本人署名的双面手写 A4 一张 · 禁带打印件及复印件')+'</span></div></section>'
+ }).join('')
 }
 function sheet(){
- return heading('一张 A4，正反两面','One A4 sheet, two sides',examRules())+'<div class="sprint-notice">'+L('以下是手抄布局建议。用普通计算器试算一遍，再照自己的速度取舍。','Suggested layout. Test each method with your calculator and edit to fit your handwriting.')+'</div>'+sheets()+check('check','signed',L('我已署名，只有这一张手写纸，计算器不可编程。','My single handwritten sheet has my name and my calculator is non-programmable.'))
+ return heading('一张 A4，正反两面','One A4 sheet, two sides',examRules())+'<div class="sprint-notice">'+L('照抄时每面竖分两栏，先写蓝底公式和红色条件，再补读图步骤及例值。英文粗体对应题干关键词。图按趋势画，查数用原题坐标。切到 English 可查看纯英版。','Use two columns per side. Copy the highlighted equations and conditions first, then chart steps and examples. Bold terms match exam cues. Use original charts for readings.')+'</div>'+sheets()+check('check','signed',L('我已署名，只有这一张手写纸，计算器不可编程。','My single handwritten sheet has my name and my calculator is non-programmable.'))
 }
 
 ;
@@ -3318,9 +3967,9 @@ const labNotes=[
  ['拖动折点，比较载荷面积和压心。虚线标记四分之一弦。','Move the break to compare area and pressure centre. The dashed line marks quarter chord.'],
  ['几何图显示实际偏角。比较固定迎角与适应点的升力增量。','Compare lift increments at fixed incidence and at adaptation. The flap shows its actual angle.'],
  ['实翼面积 200 m²。蓝色等效翼保持弦长，按 m 缩展。按 TD2 的重量与大气条件平飞。','Real area 200 m². The blue equivalent wing keeps chord and scales span by m. TD2 mass and atmosphere, level flight.'],
- ['曲线为梯形翼的局部升力系数。阴影是设计值 0.1 的低阻区。初值取 TD2 的等效翼近似值。','Tapered-wing section lift. Shading marks the bucket centred at 0.1. Initial lift is rounded from TD2.'],
- ['教学参数。TD2 未给最大速度比。固定 A 观察法向速度与修正压力，虚线为声速边界。','Illustrative inputs. TD2 gives no peak speed ratio. Hold A fixed to explore normal flow and corrected pressure. Dashes mark sonic onset.'],
- ['沿用订正的 161.2 d.c. 和 1/e = 1.025，其余附加项固定。WTF 为翼尖装置，1 表示安装。','Hold the printed 161.2 counts, 1/e = 1.025 and ancillary terms fixed. WTF = 1 includes tip fences.']
+ ['阴影为设计值 0.1 的低阻区。初值用 TD2 舍入后的 0.130，峰值约 0.1448。保留中间精度时约为 0.1451。','Shading shows the bucket centred at 0.1. Rounded TD2 input 0.130 gives a peak of 0.1448. Retaining full precision gives 0.1451.'],
+ ['教学参数。TD2 未给最大速度比。输入为等效翼后掠角 φᵢ，实翼角按 tan Φ = m tan φᵢ 换算，实翼法向马赫数 Mₙ = M₀ cos Φ；虚曲线为不可压 Cp,min,i，实线为可压 Cp,min。','Illustrative inputs. TD2 gives no peak speed ratio. The slider sets equivalent sweep φᵢ; real sweep obeys tan Φ = m tan φᵢ with Mₙ = M₀ cos Φ. Dashed curve shows incompressible Cp,min,i; solid shows compressible Cp,min.'],
+ ['沿用订正的 161.2 d.c.、1/e = 1.025 与固定附加项。WTF = 1 按 TD3 巡航点定值减 6 d.c.（实际装置减阻随 CDi ∝ CL² 变化）；本图横轴为 CL，与标准 CL(CD) 极曲线互换。','Hold the printed 161.2 counts, 1/e = 1.025 and fixed ancillary terms. WTF = 1 applies the constant −6 d.c. TD3 cruise increment (physically it scales with CDi ∝ CL²). The horizontal axis is CL, transposed from the standard CL(CD) polar.']
 ]
 function labPlot(k,[x,y,z],v){
  const line=(a,b,c,d,cls='axis')=>'<path class="'+cls+'" d="M'+a+' '+b+'L'+c+' '+d+'"/>', dot=(a,b)=>'<circle class="focus" cx="'+a+'" cy="'+b+'" r="5"/>',
@@ -3336,18 +3985,26 @@ function labPlot(k,[x,y,z],v){
  g=line(24,115,486,115,'dash')+poly('50 115 Q55 57 '+a+' 105L'+a+' 124 Q58 154 50 115Z','area')+poly(a+' 105L'+b+' '+t+'L'+a+' 124Z','hot')+dot(a,115)+tag(56,55,'ξ = 0')+tag(a-28,178,'1 − p')+tag(397,74,'δB = '+y+'°')
  result=y>0?L('增升 · 低头矩增大','More lift · more nose-down moment'):y<0?L('减升 · 力矩增量为正','Less lift · positive moment increment'):L('未偏转','No deflection')
  }else if(k===2){
- let span=Math.sqrt(200*y)*4,c=2000/(Math.sqrt(200*y)*1.4)
+ let span=Math.sqrt(200*y)*4,c=8*2*200/(Math.sqrt(200*y)*1.4)
  function wing(s,cls){return poly([[-s,110-.2*c],[0,110-.5*c],[s,110-.2*c],[s,110+.2*c],[0,110+.5*c],[-s,110+.2*c]].map(([a,b])=>[260+a,b].join(',')).join('L')+'Z',cls)}
  g=wing(span,'ghost')+wing(span*v[0],'area')+line(260,37,260,180,'dash')+line(260-span,192,260+span,192)+tag(223,222,'b = '+N(span/4))+tag(210,36,'bᵢ = '+N(v[1]))
  result=L('弦长不变，等效翼面积减小','Same chord, smaller equivalent area')
  }else if(k===3){
  const f=a=>208-164*a/Math.max(.24,v[2]),a=38+440*v[0]
  g='<rect class="band" x="38" y="'+f(.2)+'" width="440" height="'+(208-f(.2))+'"/>'+axis+plot(u=>f(v[1]*Math.sqrt(1-u*u)/(1-v[0]*u)))+line(a,f(v[2]),a,208,'dash')+dot(a,f(v[2]))+tag(Math.min(387,a+5),30,'ȳ* '+N(v[0]))+tag(411,230,'ȳ → 1')+tag(4,21,'cₗ,ᵢ')
- result=v[2]<=.2?L('0.1 ± 0.1 覆盖全展','0.1 ± 0.1 covers the span'):L('峰值超出低阻区','Peak outside the bucket')
+ result=v[2]<=.2?L('0.1 ± 0.1 覆盖全展','0.1 ± 0.1 covers the span'):L('峰值超过 0.2，半宽 0.1 时无可行中心','Peak above 0.2. No centre works at half-width 0.1')
  }else if(k===4){
- const f=n=>38-157*n/Math.max(.1,-v[3],(y*y-1)/(1-z*z)),a=38+x*440/60
- g=axis+line(38,f(v[3]),478,f(v[3]),'dash')+plot(u=>f(model(4,[u*60,y,z])[2]))+dot(a,f(v[2]))+tag(45,25,'Cp,min')+tag(405,230,'φᵢ → 60°')+tag(412,f(v[3])-8,'Cp,cr')
- result=v[4]>0?L('满足严格亚声速判据','Strict subsonic test passed'):L('已达到或越过临界条件','At or beyond sonic limit')
+ const f=n=>38-157*n/Math.max(.1,-v[4],(y*y-1)/(1-z*z)),a=38+x*440/60
+ const plotCls=(fn,cls)=>poly(Array.from({length:121},(_,i)=>[38+440*i/120,fn(i/120)].join(',')).join('L'),cls)
+ g=axis+line(38,f(v[4]),478,f(v[4]),'dash')+plotCls(u=>f(model(4,[u*60,y,z])[2]),'ghost')+plot(u=>f(model(4,[u*60,y,z])[3]))+dot(a,f(v[3]))+tag(45,25,'Cp,min')+tag(384,Math.max(40,f(model(4,[54,y,z])[2])-8),'Cp,min,i')+tag(405,230,'φᵢ → 60°')+tag(412,f(v[4])-8,'Cp,cr')
+ result=v[5]>0?L('满足严格亚声速判据','Strict subsonic test passed'):L('已达到或越过临界条件','At or beyond sonic limit')
+ if(model(4,[0,y,z])[5]>0)result+=L(' · 零后掠已满足',' · Zero sweep suffices')
+ else if(model(4,[60,y,z])[5]<=0)result+=L(' · 图示范围内无解',' · No admissible angle in view')
+ else {
+  const limit=Math.acos(Math.sqrt(Math.max(0,Math.min(1,-v[4]*(1-z*z)/(y*y-1)))))*180/Math.PI
+  const realLimit=Math.atan(Math.sqrt(1-z*z)*Math.tan(limit*Math.PI/180))*180/Math.PI
+  result+=L(' · 声速边界 φᵢ ≈ ',' · Sonic boundary φᵢ ≈ ')+limit.toFixed(2)+'°'+L('（实翼 Φ ≈ ',' (real Φ ≈ ')+realLimit.toFixed(2)+'°'+L('），取严格大于边界的一侧','), stay strictly above')
+ }
  }else{
  const f=n=>208-175*n/Math.max(400,model(5,[.8,y,z])[1])
  g=axis+plot(u=>f(model(5,[.8*u,y,z])[1]))+line(38,f(161.2),478,f(161.2),'dash')+dot(38+440*x/.8,f(v[1]))+tag(46,23,'CD  /  d.c.')+tag(395,231,'CL → 0.8')+tag(393,f(161.2)-6,'CD0')
